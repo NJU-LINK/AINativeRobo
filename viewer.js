@@ -1,25 +1,8 @@
-// Display-only, quantized CAD triangles; no source design, firmware or test oracle.
+// Display-only CAD geometry. Each stage loads on approach and redraws on demand.
 (() => {
   const dialog = $('viewer'),
-    box = $('viewport'),
-    spread = $('spread'),
-    loader = $('loading');
-  window.meshData = {};
-  const scripts = new Map(),
-    models = new Map(),
-    pointers = new Map();
-  let renderer,
-    camera,
-    scene,
-    kind,
-    ready = false,
-    gray = false,
-    scale = 1,
-    yaw,
-    pitch,
-    hit,
-    version = 0,
-    renderRequest;
+    scripts = new Map();
+  window.meshData = window.meshData || {};
   const offsets = {
     nose: [34, 0, 0],
     rear: [-27, 0, 0],
@@ -77,8 +60,8 @@
       side: THREE.DoubleSide,
     });
     const high = new THREE.MeshStandardMaterial({
-      color: 0xff753f,
-      emissive: 0xb63610,
+      color: 0x70b5ff,
+      emissive: 0x105ac1,
       roughness: 0.3,
       metalness: 0.3,
       side: THREE.DoubleSide,
@@ -88,7 +71,9 @@
       const verts = Float32Array.from(new Int16Array(ab, offset, v * 3), (a) => a / 180);
       offset += 6 * v;
       const indices =
-        v < 65536 ? new Uint16Array(ab, offset, f * 3) : new Uint32Array(ab.slice(offset, offset + 12 * f));
+        v < 65536
+          ? new Uint16Array(ab, offset, f * 3)
+          : new Uint32Array(ab.slice(offset, offset + 12 * f));
       offset += indices.byteLength;
       geom.setAttribute('position', new THREE.BufferAttribute(verts, 3));
       geom.setIndex(new THREE.BufferAttribute(indices, 1));
@@ -100,7 +85,8 @@
           roughness: Math.max(0.18, r),
           side: THREE.DoubleSide,
         });
-      if (['light', 'mint'].includes(material)) mat.emissive.copy(color);
+      if (['light', 'mint', 'lit'].includes(material)) mat.emissive.copy(color).multiplyScalar(1.65);
+      if (type === 'mech') mat.flatShading = true;
       const model = new THREE.Mesh(geom, mat);
       model.name = name;
       const dir =
@@ -115,216 +101,399 @@
     if (offset !== ab.byteLength) throw Error('Unexpected geometry payload');
     return objects;
   }
-  function init() {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    camera = new THREE.OrthographicCamera(-160, 160, 100, -100, 0.1, 3500);
-    camera.up.set(0, 0, 1);
-    scene = new THREE.Scene();
-    scene.add(new THREE.HemisphereLight(0xe6eeff, 0xc4bcb3, 1.4));
-    for (const [x, y, z, c, p] of [
-      [260, 320, 400, 0xfff7ec, 2.5],
-      [-180, -240, 225, 0xffdfcb, 2.1],
-      [50, -260, 30, 0xcadfff, 1.1],
-    ]) {
-      const l = new THREE.DirectionalLight(c, p);
-      l.position.set(x, y, z);
-      scene.add(l);
+
+  const toRad = Math.PI / 180;
+  function stageView(stage) {
+    const kind = stage.dataset.model,
+      chapter = stage.parentNode,
+      box = stage.querySelector('.model'),
+      bar = stage.querySelector('.stage-tools'),
+      poster = box.querySelector('img');
+    const isRift = kind === 'rift',
+      mech = kind === 'mech',
+      initialYaw = isRift ? 0.67 : mech ? 1.98 : -0.61;
+    const info = document.createElement('div');
+    info.className = 'instruction';
+    box.append(info);
+    const status = stage.querySelector('.model-status');
+    let renderer,
+      scene,
+      camera,
+      model,
+      canvas,
+      request,
+      ready = false,
+      shown = false,
+      failed = false,
+      gray = false,
+      hit = null,
+      dragged = 0,
+      yaw = initialYaw,
+      pitch = mech ? 0.25 : 0.36,
+      scale = 1,
+      free = false,
+      manual = false,
+      anchor;
+    const pointers = new Map();
+    bar.innerHTML = `<label for="range-${kind}"></label><input type="range" id="range-${kind}" min="0" max="${mech ? 379 : 100}" step="1" value="${mech ? 99 : 0}"/><output></output><button class="clay" aria-pressed="false"></button><button class="reset">${icon('reset-icon')}</button><button class="expand">${icon('expand')}</button>`;
+    const range = bar.querySelector('input'),
+      readout = bar.querySelector('output'),
+      clay = bar.querySelector('.clay'),
+      reset = bar.querySelector('.reset'),
+      expand = bar.querySelector('.expand');
+    let head, panValue, trackToggle;
+    if (isRift) {
+      const control = document.createElement('div');
+      control.className = 'pan-control';
+      control.innerHTML = `<label for="headAngle"></label><input type="range" id="headAngle" min="-90" max="90" value="0"/><output>0°</output>`;
+      stage.querySelector('.stage-name').insertBefore(control, status);
+      head = $('headAngle');
+      panValue = control.querySelector('output');
+      head.oninput = () => {
+        panValue.textContent = head.value + '°';
+        schedule();
+      };
     }
-    const canvas = renderer.domElement;
-    box.append(canvas);
-    canvas.tabIndex = 0;
-    function distance() {
-      const [[x, y], [x2, y2]] = [...pointers.values()];
-      return Math.hypot(x - x2, y - y2);
-    }
-    let dragged = 0;
-    canvas.onpointerdown = (e) => {
-      canvas.setPointerCapture(e.pointerId);
-      pointers.set(e.pointerId, [e.clientX, e.clientY]);
-      dragged = pointers.size > 1 ? 10 : 0;
-    };
-    canvas.onpointermove = (e) => {
-      if (!pointers.has(e.pointerId)) return;
-      const [x, y] = pointers.get(e.pointerId),
-        dx = e.clientX - x,
-        dy = e.clientY - y,
-        d = pointers.size === 2 ? distance() : 0;
-      pointers.set(e.pointerId, [e.clientX, e.clientY]);
-      dragged += Math.hypot(dx, dy);
-      if (d > 0) scale *= distance() / d;
-      else if (pointers.size === 1) {
-        yaw += dx * 0.009;
-        pitch += dy * 0.009;
-      }
-      schedule();
-    };
-    canvas.onpointerup = (e) => {
-      pointers.delete(e.pointerId);
-      if (dragged > 5 || !ready) return;
-      const rect = canvas.getBoundingClientRect();
-      const ray = new THREE.Raycaster();
-      ray.setFromCamera(
-        new THREE.Vector2(
-          (2 * (e.clientX - rect.left)) / rect.width - 1,
-          1 - (2 * (e.clientY - rect.top)) / rect.height,
-        ),
-        camera,
+    if (mech) {
+      trackToggle = document.createElement('button');
+      trackToggle.className = 'trackToggle';
+      bar.prepend(trackToggle);
+      trackToggle.onclick = () => $('trackPlay').click();
+      document.addEventListener('trackbutton', () =>
+        playLabel(trackToggle, trackFrame, t('回放跟踪过程', 'Play tracking trial')),
       );
-      const next = ray.intersectObjects(
-        models.get(kind).children.filter((m) => m.visible),
-        false,
-      )[0]?.object;
-      hit = hit === next ? null : next;
-      schedule();
-    };
-    canvas.onpointercancel = canvas.onlostpointercapture = (e) => pointers.delete(e.pointerId);
-    canvas.onwheel = (e) => {
-      e.preventDefault();
-      scale *= Math.exp(-0.001 * e.deltaY);
-      schedule();
-    };
-    canvas.onkeydown = (e) => {
-      const dir = { ArrowLeft: [0.14, 0], ArrowRight: [-0.14, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] }[
-        e.key
-      ];
-      if (!dir) return;
-      e.preventDefault();
-      yaw += dir[0];
-      pitch += dir[1];
-      schedule();
-    };
-    new ResizeObserver(schedule).observe(box);
-  }
-  function schedule() {
-    cancelAnimationFrame(renderRequest);
-    renderRequest = requestAnimationFrame(draw);
-  }
-  function draw() {
-    if (!ready || !dialog.open) return;
-    const w = box.clientWidth,
-      h = box.clientHeight,
-      d = +spread.value / 100,
-      rift = kind === 'rift';
-    if (!w || !h) return;
-    scale = Math.max(0.55, Math.min(3.8, scale));
-    pitch = Math.max(-1.49, Math.min(1.49, pitch));
-    if (
-      renderer.domElement.height !== Math.floor(h * renderer.getPixelRatio()) ||
-      renderer.domElement.width !== Math.floor(w * renderer.getPixelRatio())
-    )
-      renderer.setSize(w, h, false);
-    const span =
-      (rift
-        ? Math.max(308 + d * 116, ((221 + d * 144) * w) / h)
-        : Math.max(214 + d * 205, ((192 + d * 102) * w) / h)) / scale;
-    camera.left = -span / 2;
-    camera.right = span / 2;
-    camera.top = (span * h) / w / 2;
-    camera.bottom = -camera.top;
-    camera.updateProjectionMatrix();
-    const focus = rift ? new THREE.Vector3(-9, 0, 32 + d * 39) : new THREE.Vector3(0, -6 * d, 0);
-    camera.position
-      .set(Math.sin(yaw) * Math.cos(pitch), Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch))
-      .multiplyScalar(750)
-      .add(focus);
-    camera.lookAt(focus);
-    for (const ob of models.get(kind).children) {
-      const { dir, group, high, mat, clay } = ob.userData;
-      ob.visible = !(kind === 'echo' && group === 'wires' && d > 0);
-      ob.material = ob === hit ? high : gray ? clay : mat;
-      ob.position.fromArray(dir).multiplyScalar(d);
     }
-    $('partName').textContent = hit?.visible ? hit.name : '';
-    $('spreadValue').textContent = spread.value + '%';
-    $('clay').setAttribute('aria-pressed', gray);
-    renderer.render(scene, camera);
-  }
-  function home() {
-    hit = null;
-    scale = 1;
-    gray = false;
-    spread.value = 0;
-    pitch = 0.36;
-    yaw = kind === 'rift' ? 0.68 : -0.59;
-    schedule();
-  }
-  async function open(type) {
-    const id = ++version;
-    kind = type;
-    ready = false;
-    hit = null;
-    stopReplay();
-    plot();
-    $('viewerName').textContent = kind === 'rift' ? 'RIFT C4' : 'ECHO';
-    $('partName').textContent = '';
-    loader.className = '';
-    loader.textContent = t('正在载入装配模型…', 'Loading assembly…');
-    loader.hidden = false;
-    $('fallback').hidden = true;
-    box.querySelector('.tip').hidden = true;
-    if (renderer) renderer.domElement.hidden = true;
-    for (const el of document.querySelectorAll('.viewer-bar *')) el.disabled = true;
-    $('spreadValue').textContent = '0%';
-    spread.value = 0;
-    $('clay').setAttribute('aria-pressed', 'false');
-    dialog.showModal();
-    try {
-      if (!window.THREE) await script('three.min');
-      if (!renderer) init();
-      renderer.domElement.hidden = true;
-      if (!models.has(type)) {
-        if (!window.meshData[type]) await script(type + '-mesh');
-        if (id !== version) return;
-        const obj = await decode(type);
-        if (id !== version) return;
-        models.set(type, obj);
-        scene.add(obj);
+    function disabled(state) {
+      if (head) head.disabled = state;
+      for (const item of bar.querySelectorAll('button,input')) item.disabled = state;
+    }
+    function caption() {
+      bar.querySelector('label').textContent = mech ? t('时间', 'Time') : t('分解', 'Explode');
+      if (head) head.previousElementSibling.textContent = t('镜头转角', 'Camera pan');
+      if (mech) playLabel(trackToggle, trackFrame, t('回放跟踪过程', 'Play tracking trial'));
+      label(reset, t('复位', 'Reset'));
+      clay.textContent = t('灰模', 'Clay');
+      label(expand, anchor ? t('退出大图', 'Close viewer') : t('全屏查看', 'Expand view'));
+      if (canvas)
+        label(canvas, t('三维模型，拖动或按方向键旋转', '3D model. Drag or use arrow keys to rotate.'));
+      if (failed) info.textContent = t('当前环境显示静态渲染图', 'Static rendering in this browser');
+      else if (!ready) info.textContent = t('装配模型载入中…', 'Loading assembly…');
+      else
+        info.textContent =
+          hit?.name ||
+          (!mech && !isRift && +range.value > 0
+            ? t('分解视图隐藏线束 · 点选零件', 'Wiring hidden in exploded view · Select a part')
+            : t('拖动旋转 · 点选零件', 'Drag to rotate · Select a part'));
+    }
+    function refresh() {
+      if (mech) range.value = $('trackTime').value;
+      readout.textContent = mech ? ((+range.value + 1) / 100).toFixed(2) + 's' : range.value + '%';
+      if (mech)
+        status.textContent = selectedTrack ? t('持续遮挡', 'OCCLUDED') : t('正常视野', 'CLEAR VIEW');
+      caption();
+      schedule();
+    }
+    disabled(true);
+    refresh();
+    function schedule() {
+      if (!request && ready && (shown || anchor)) request = requestAnimationFrame(draw);
+    }
+    function draw() {
+      request = 0;
+      const w = box.clientWidth,
+        h = box.clientHeight;
+      if (!w || !h || !ready || (!shown && !anchor)) return;
+      const d = mech ? 0 : +range.value / 100;
+      if (
+        canvas.width !== Math.floor(w * renderer.getPixelRatio()) ||
+        canvas.height !== Math.floor(h * renderer.getPixelRatio())
+      )
+        renderer.setSize(w, h, false);
+      const aspect = w / h;
+      const span =
+        (isRift
+          ? Math.max(312 + 109 * d, (220 + 142 * d) * aspect)
+          : mech
+            ? Math.max(178, 186 * aspect)
+            : Math.max(219 + 217 * d, (191 + 91 * d) * aspect)) / scale;
+      camera.left = -span / 2;
+      camera.right = span / 2;
+      camera.top = span / 2 / aspect;
+      camera.bottom = -camera.top;
+      camera.updateProjectionMatrix();
+      const focus = isRift
+        ? new THREE.Vector3(-9, 0, 34 + d * 39)
+        : mech
+          ? new THREE.Vector3(0, 0, 3)
+          : new THREE.Vector3(0, -6 * d, 0);
+      const direction = free || mech ? yaw : yaw + (isRift ? 0.32 : -0.41) * d;
+      camera.position
+        .set(
+          Math.sin(direction) * Math.cos(pitch),
+          Math.cos(direction) * Math.cos(pitch),
+          Math.sin(pitch),
+        )
+        .multiplyScalar(750)
+        .add(focus);
+      camera.lookAt(focus);
+      const [pan, tilt] = trackPosition();
+      for (const ob of model.children) {
+        const { dir, group, high, mat, clay } = ob.userData;
+        ob.visible = !(kind === 'echo' && group === 'wires' && d > 0);
+        ob.material = ob === hit ? high : gray ? clay : mat;
+        if (mech) {
+          // Joint origins are z=20 and 107 mm in the source assembly, centered here at z=60.
+          ob.rotation.set(
+            0,
+            group === 'tilt' ? -tilt * toRad : 0,
+            group === 'base' ? 0 : pan * toRad,
+            'ZYX',
+          );
+          if (group === 'tilt')
+            ob.position
+              .set(0, 0, -47)
+              .applyQuaternion(ob.quaternion)
+              .add(new THREE.Vector3(0, 0, 47));
+        } else {
+          ob.position.fromArray(dir).multiplyScalar(d);
+          if (isRift && (group === 'fork' || group === 'pod')) {
+            const a = +head.value * toRad;
+            ob.rotation.z = a;
+            ob.position.x += 66 * (1 - Math.cos(a));
+            ob.position.y -= 66 * Math.sin(a);
+          }
+        }
       }
-      if (id !== version) return;
-      for (const [key, model] of models) model.visible = key === kind;
-      loader.hidden = true;
-      renderer.domElement.hidden = false;
-      box.querySelector('.tip').hidden = false;
-      label(renderer.domElement, t('三维装配模型，使用方向键旋转', '3D assembly. Use arrow keys to rotate.'));
-      for (const el of document.querySelectorAll('.viewer-bar *')) el.disabled = false;
-      ready = true;
-      home();
-    } catch (e) {
-      if (id !== version) return;
-      loader.className = 'fallback';
-      loader.textContent = t(
-        '当前环境不支持交互模型，显示分解图。',
-        'Interactive view unavailable. Showing the exploded render.',
-      );
-      if (renderer) renderer.domElement.hidden = true;
-      $('fallback').src = type === 'rift' ? 'assets/exploded.webp' : 'assets/split.webp';
-      $('fallback').hidden = false;
+      renderer.render(scene, camera);
+      poster.style.opacity = '0';
     }
+    function scrollStage() {
+      if (mech || manual || anchor || !shown) return;
+      const rect = chapter.getBoundingClientRect();
+      const small = matchMedia('(max-width:760px)').matches;
+      const amount = still
+        ? 0
+        : small
+          ? (0.17 * innerHeight - rect.top) / Math.max(260, box.clientHeight * 0.95)
+          : (0.05 * innerHeight - rect.top) / Math.max(360, rect.height * 0.43);
+      const f = Math.max(0, Math.min(amount, 1)),
+        v = Math.round(100 * f * f * (3 - 2 * f));
+      if (v !== +range.value) {
+        range.value = v;
+        hit = null;
+        refresh();
+      }
+    }
+    function releaseAuto() {
+      if (!free && !mech) yaw += ((isRift ? 0.32 : -0.41) * Number(range.value)) / 100;
+      free = true;
+      manual = true;
+    }
+    function zoom(k) {
+      scale = Math.min(3.8, Math.max(0.58, scale * k));
+      schedule();
+    }
+    function rotate(dx, dy) {
+      releaseAuto();
+      yaw += dx;
+      pitch = Math.min(1.49, Math.max(-1.49, pitch + dy));
+      schedule();
+    }
+    function interact() {
+      const distance = () => {
+        const [[x, y], [x1, y1]] = [...pointers.values()];
+        return Math.hypot(x1 - x, y1 - y);
+      };
+      canvas.onpointerdown = (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        pointers.set(e.pointerId, [e.clientX, e.clientY]);
+        dragged = pointers.size > 1 ? 10 : 0;
+      };
+      canvas.onpointermove = (e) => {
+        if (!pointers.has(e.pointerId)) return;
+        const [x, y] = pointers.get(e.pointerId),
+          dx = e.clientX - x,
+          dy = e.clientY - y,
+          dist = pointers.size === 2 ? distance() : 0;
+        pointers.set(e.pointerId, [e.clientX, e.clientY]);
+        dragged += Math.hypot(dx, dy);
+        if (dist > 0) zoom(distance() / dist);
+        else if (pointers.size === 1 && dragged > 4) rotate(dx * 0.009, dy * 0.009);
+      };
+      canvas.onpointerup = (e) => {
+        pointers.delete(e.pointerId);
+        if (!ready || dragged > 5) return;
+        const r = canvas.getBoundingClientRect(),
+          ray = new THREE.Raycaster();
+        ray.setFromCamera(
+          new THREE.Vector2(
+            (2 * (e.clientX - r.left)) / r.width - 1,
+            1 - (2 * (e.clientY - r.top)) / r.height,
+          ),
+          camera,
+        );
+        const next = ray.intersectObjects(
+          model.children.filter((m) => m.visible),
+          false,
+        )[0]?.object;
+        hit = hit === next ? null : next;
+        caption();
+        schedule();
+      };
+      canvas.onpointercancel = canvas.onlostpointercapture = (e) => pointers.delete(e.pointerId);
+      canvas.onwheel = (e) => {
+        if (!anchor) return;
+        e.preventDefault();
+        zoom(Math.exp(-0.001 * e.deltaY));
+      };
+      canvas.onkeydown = (e) => {
+        const dir = {
+          ArrowLeft: [0.14, 0],
+          ArrowRight: [-0.14, 0],
+          ArrowUp: [0, 0.12],
+          ArrowDown: [0, -0.12],
+        }[e.key];
+        if (dir) {
+          e.preventDefault();
+          rotate(...dir);
+        }
+        if (e.key === '+' || e.key === '-') zoom(e.key === '+' ? 1.15 : 1 / 1.15);
+      };
+    }
+    function fallback() {
+      failed = true;
+      ready = false;
+      poster.style.opacity = '1';
+      if (canvas) canvas.hidden = true;
+      bar.hidden = true;
+      if (head) head.parentNode.hidden = true;
+      caption();
+    }
+    async function load() {
+      if (!window.DecompressionStream) return fallback();
+      try {
+        if (!window.THREE) await script('three.min');
+        renderer = new THREE.WebGLRenderer({
+          alpha: true,
+          antialias: true,
+          powerPreference: 'low-power',
+        });
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+        canvas = renderer.domElement;
+        canvas.tabIndex = 0;
+        canvas.addEventListener('webglcontextlost', fallback);
+        if (!window.meshData[kind]) await script(kind + '-mesh');
+        model = await decode(kind);
+        delete window.meshData[kind];
+        scene = new THREE.Scene();
+        camera = new THREE.OrthographicCamera(-160, 160, 100, -100, 0.1, 3500);
+        camera.up.set(0, 0, 1);
+        scene.add(model);
+        scene.add(new THREE.HemisphereLight(0xe4edff, 0xb3a69e, 1.12));
+        for (const [x, y, z, c, p] of [
+          [260, 280, 400, 0xfffbf1, 2.45],
+          [-120, -270, 145, 0xb9d7ff, 2.2],
+          [230, -50, 60, 0xd5e5fc, 0.79],
+          [-260, 170, 45, 0xffb387, 1.18],
+        ]) {
+          const light = new THREE.DirectionalLight(c, p);
+          light.position.set(x, y, z);
+          scene.add(light);
+        }
+        box.prepend(canvas);
+        interact();
+        new ResizeObserver(schedule).observe(box);
+        ready = true;
+        disabled(false);
+        refresh();
+      } catch (e) {
+        console.info('Static CAD fallback:', e.message);
+        fallback();
+      }
+    }
+    const lazy = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          lazy.disconnect();
+          load();
+        }
+      },
+      { rootMargin: '160px' },
+    );
+    lazy.observe(stage);
+    new IntersectionObserver(([entry]) => {
+      shown = entry.isIntersecting;
+      scrollStage();
+      schedule();
+    }).observe(stage);
+    if (!mech) {
+      addEventListener('scroll', scrollStage, { passive: true });
+      document.addEventListener('motionchange', scrollStage);
+    } else document.addEventListener('tracking', refresh);
+    document.addEventListener('language', refresh);
+    range.oninput = () => {
+      hit = null;
+      if (mech) {
+        stopMotion();
+        $('trackTime').value = range.value;
+        updateTracking();
+      } else {
+        manual = true;
+        refresh();
+      }
+    };
+    clay.onclick = () => {
+      gray = !gray;
+      clay.setAttribute('aria-pressed', gray);
+      schedule();
+    };
+    reset.onclick = () => {
+      scale = 1;
+      pitch = mech ? 0.25 : 0.36;
+      yaw = initialYaw;
+      manual = true;
+      free = false;
+      gray = false;
+      hit = null;
+      clay.setAttribute('aria-pressed', false);
+      range.value = 0;
+      if (head) {
+        head.value = 0;
+        panValue.textContent = '0°';
+      }
+      if (mech) {
+        stopMotion();
+        $('trackTime').value = 0;
+        updateTracking();
+      }
+      refresh();
+    };
+    expand.onclick = () => {
+      if (anchor) {
+        dialog.close();
+        return;
+      }
+      anchor = document.createElement('div');
+      anchor.className = 'locked';
+      anchor.style.height = stage.offsetHeight + 'px';
+      stage.before(anchor);
+      $('expanded').append(stage);
+      expand.innerHTML = icon('close');
+      caption();
+      dialog.setAttribute('aria-label', stage.querySelector('.stage-name span').textContent);
+      dialog.showModal();
+      expand.focus();
+      schedule();
+    };
+    dialog.addEventListener('close', () => {
+      if (!anchor) return;
+      anchor.replaceWith(stage);
+      anchor = null;
+      expand.innerHTML = icon('expand');
+      caption();
+      expand.focus({ preventScroll: true });
+      schedule();
+    });
   }
-  all('[data-view]').forEach(
-    (b) => (b.onclick = () => open(b.dataset.view === 'current' ? hero.dataset.product : b.dataset.view)),
-  );
-  spread.oninput = () => {
-    hit = null;
-    schedule();
-  };
-  $('reset').onclick = home;
-  $('clay').onclick = () => {
-    gray = !gray;
-    schedule();
-  };
-  $('dismiss').onclick = () => dialog.close();
-  dialog.addEventListener('close', () => {
-    version++;
-    ready = false;
-    pointers.clear();
-  });
-  dialog.addEventListener('click', (e) => {
-    if (e.target !== dialog) return;
-    const r = dialog.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
-      dialog.close();
-  });
+  all('.stage').forEach(stageView);
 })();
