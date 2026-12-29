@@ -3,532 +3,269 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#08090a" />
+    <meta name="theme-color" content="#0b0d0e" />
     <meta
       name="description"
-      content="NL2Product — Can an AI agent design an entire working device from a natural-language brief? Explore three product studies, interactive assemblies and recorded simulation traces from NJU-LINK."
+      content="NL2Product 是 NJU-LINK 的研究构想：让 AI 从一句自然语言需求开始设计整机，再从一个科学问题出发搭建实验室。浏览六款工业设计概念与光学实验设想。"
     />
     <title>NL2Product — NJU-LINK</title>
     <link rel="icon" href="assets/mark.svg" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=concept1" />
   </head>
   <body id="top">
-    <svg id="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <symbol id="ne" viewBox="0 0 24 24"><path d="M5 19 19 5m-12 0h12v12" /></symbol>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="ne" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
       <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8" /></symbol>
-      <symbol id="grid" viewBox="0 0 24 24">
-        <path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z" />
-      </symbol>
-      <symbol id="list" viewBox="0 0 24 24">
-        <path d="M3 5h3m3 0h12M3 12h3m3 0h12M3 19h3m3 0h12" />
-      </symbol>
-      <symbol id="cube" viewBox="0 0 24 24">
-        <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10" />
-      </symbol>
-      <symbol id="layers" viewBox="0 0 24 24">
-        <path d="M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5" />
-      </symbol>
-      <symbol id="pause" viewBox="0 0 24 24">
-        <path fill="currentColor" stroke="none" d="M6 4h4v16H6zm8 0h4v16h-4z" />
-      </symbol>
+      <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" /></symbol>
+      <symbol id="bars" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20" /></symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3" /></symbol>
       <symbol id="play" viewBox="0 0 24 24">
-        <path fill="currentColor" stroke="none" d="M6 3v18l15-9z" />
+        <path d="M6 4l13 8-13 8Z" fill="currentColor" stroke="none" />
       </symbol>
-      <symbol id="menu" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20" /></symbol>
-      <symbol id="close" viewBox="0 0 24 24"><path d="M4 4l16 16M4 20 20 4" /></symbol>
-      <symbol id="move" viewBox="0 0 24 24"><path d="M9 6 3 12l6 6m6-12 6 6-6 6" /></symbol>
-      <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" /></symbol>
-      <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M3 3v6h6M4 8a9 9 0 1 1-.4 7" /></symbol>
+      <symbol id="plus" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18" /></symbol>
+      <symbol id="globe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+        <path d="M2 12h20" />
+      </symbol>
     </svg>
-    <header id="header">
-      <div class="frame mast">
-        <a href="#top" class="brand">
-          <img src="assets/mark.svg" alt="" />
-          NL2Product
-        </a>
-        <span class="org">NJU-LINK</span>
-        <nav id="nav">
-          <a href="#cases" data-en="Studies">研究案例</a>
-          <a href="#arc" data-en="Gimbal lab">稳定器实验</a>
-          <a href="#echo" data-en="Speaker">音箱仿真</a>
-          <a href="#evaluation" data-en="Evaluation">评测方法</a>
+    <header>
+      <div class="wrap head">
+        <a href="#top" class="brand"><img src="assets/mark.svg" alt="" width="32" height="32" />NL2Product</a>
+        <nav id="nav" data-label="主导航|Main navigation">
+          <a href="#top" data-en="Overview" aria-current="location">项目概览</a>
+          <a href="#gallery" data-en="Concepts">概念展廊</a>
+          <a href="#lab" data-en="Autonomous lab">自主实验室</a>
+          <a href="#vision" data-en="Research vision">研究愿景</a>
         </nav>
         <div class="lang">
-          <button data-lang="zh">中</button>
-          <span>/</span>
-          <button data-lang="en">EN</button>
+          <svg><use href="#globe" /></svg
+          ><button data-lang="zh" lang="zh-CN" aria-label="中文" aria-pressed="true">中</button><span>/</span
+          ><button data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
         </div>
-        <a class="github" href="https://github.com/NJU-LINK/AINativeRobo" target="_blank" rel="noopener">
-          GitHub
-          <svg><use href="#ne" /></svg>
-        </a>
-        <button id="menuBtn" aria-expanded="false" aria-controls="nav" data-label="导航|Navigation">
-          <svg><use href="#menu" /></svg>
+        <a class="git" href="https://github.com/NJU-LINK/AINativeRobo" target="_blank" rel="noopener"
+          >GitHub <svg><use href="#ne" /></svg
+        ></a>
+        <button id="menu" aria-expanded="false" aria-controls="nav" data-label="导航菜单|Navigation menu">
+          <svg><use href="#bars" /></svg>
         </button>
       </div>
     </header>
-    <main class="frame">
-      <section class="hero" id="overview">
-        <div class="scanner" id="scanner">
-          <canvas id="field" aria-hidden="true"></canvas>
-          <div class="hero-shot" id="heroShot">
-            <img
-              src="assets/arc-product.webp"
-              id="concept"
-              fetchpriority="high"
-              data-label="T05 稳定器外观概念图，非受测成品|T05 concept, not the tested hardware"
-              alt="ARC / T05"
-            /><img
-              id="fixture"
-              src="assets/arc-fixture.webp"
-              data-label="真实复评的 STEP 台架|Evaluated STEP fixture"
-              alt="T05 / STEP"
-            />
+    <main>
+      <section id="intro" aria-labelledby="title">
+        <div class="wrap hero">
+          <div class="copy">
+            <p class="eyebrow">NJU-LINK <i></i> RESEARCH CONCEPT</p>
+            <h1 id="title">NL2Product</h1>
+            <h2 data-en="AI that designs products and builds labs.">让 AI 设计产品，也搭建实验室。</h2>
+            <p
+              class="lead"
+              data-en="We want AI to turn a brief into a complete device, from enclosure to electronics to interaction. Could it also build the experiment needed to answer a scientific question?"
+            >
+              我们想让 AI
+              读懂一句需求，设计整机的结构、电路和交互。面对科学问题，它还要自己搭建实验，用证据改进方案。
+            </p>
+            <div class="actions">
+              <a class="primary" href="#gallery"
+                ><span data-en="Explore concepts">浏览概念展廊</span
+                ><svg class="down"><use href="#arrow" /></svg
+              ></a>
+              <a class="secondary" href="#lab"
+                ><span data-en="Explore the lab">走进自主实验室</span><svg><use href="#ne" /></svg
+              ></a>
+            </div>
+          </div>
+          <div class="showcase" data-label="工业设计概念轮播|Industrial design concepts" role="region">
+            <canvas id="field" aria-hidden="true"></canvas>
+            <button
+              class="object"
+              id="heroOpen"
+              aria-haspopup="dialog"
+              data-label="查看当前概念|Explore featured concept"
+            >
+              <img id="heroProduct" src="assets/luma.webp" fetchpriority="high" alt="LUMA" />
+            </button>
+            <button class="tag" id="tag" aria-haspopup="dialog">
+              <span
+                ><b id="tagName">LUMA</b><svg><use href="#ne" /></svg></span
+              ><span id="tagTitle" aria-live="polite">光学检测台</span>
+            </button>
+            <div class="carousel">
+              <button class="circle prev" data-step="-1" data-label="上一个概念|Previous concept">
+                <svg><use href="#arrow" /></svg>
+              </button>
+              <div class="index">
+                <b id="current">01</b>
+                <div id="ticks"></div>
+                <span>06</span>
+              </div>
+              <button class="circle" data-step="1" data-label="下一个概念|Next concept">
+                <svg><use href="#arrow" /></svg>
+              </button>
+            </div>
+          </div>
+          <button id="motion" data-label="暂停粒子动效|Pause particle motion">
+            <svg><use href="#pause" /></svg>
+          </button>
+        </div>
+      </section>
+      <section id="gallery" class="wrap block" aria-labelledby="galleryHeading">
+        <div class="gallery-head">
+          <h2 id="galleryHeading"><span data-en="Concept gallery">概念展廊</span><sup>06</sup></h2>
+          <div class="filters" role="group" data-label="筛选概念|Filter concepts">
+            <button data-filter="all" aria-pressed="true" data-en="All">全部</button>
+            <button data-filter="product" aria-pressed="false" data-en="Everyday">日常产品</button>
+            <button data-filter="science" aria-pressed="false" data-en="Scientific">科学仪器</button>
           </div>
         </div>
-        <div class="intro">
-          <div class="eyebrow"><i class="signal"></i> NJU-LINK　/　Research Preview</div>
-          <h1>NL2Product</h1>
-          <p
-            data-en="Can an AI agent turn a written brief into a working product? We put the assembly, circuits and firmware to the test in one simulation."
+        <div id="grid"></div>
+        <p class="notice">
+          <span
+            data-en="Industrial design concepts only. The images illustrate proposed designs, not built or tested hardware."
+            >本页为工业设计概念展示。图中的设备与实验场景均为设计设想，并非已制成或通过验证的样机。</span
           >
-            AI 能从一份需求书出发，设计出能用的整机吗？<br />在联合仿真中，检验结构、电路与交互的配合。
-          </p>
-          <div class="hero-links">
-            <a href="#cases" class="primary"
-              ><span data-en="Explore studies">浏览研究案例</span
-              ><svg class="down"><use href="#arrow" /></svg></a
-            ><a href="#lab" class="sub"
-              ><span data-en="Replay T05">回放稳定器实验</span><svg><use href="#ne" /></svg
-            ></a>
+        </p>
+      </section>
+      <section id="lab" class="block" aria-labelledby="labHeading">
+        <div class="wrap">
+          <div class="lab-head">
+            <div>
+              <p class="eyebrow">AUTONOMOUS LAB</p>
+              <h2 id="labHeading" data-en="From a single instrument to a lab">
+                从设计一台仪器，到搭建实验室
+              </h2>
+            </div>
+            <p
+              data-en="Start with a question, not an equipped lab. The agent would select and assemble instruments, design a controlled experiment and revise its setup in light of the evidence. Consider a metal inspection bench."
+            >
+              研究者只提出问题，不预先搭好环境。AI
+              要自己选择和组装仪器、安排对照实验，再根据测量结果修改方案。下面以金属表面检测为例。
+            </p>
           </div>
-        </div>
-        <div class="scan-controls">
-          <span class="scan-name">T05　/　ARC</span
-          ><button data-shot="concept" aria-pressed="true" data-en="Concept">外观概念</button
-          ><button data-shot="fixture" aria-pressed="false" data-en="Test rig">仿真台架</button
-          ><button id="motion"></button>
+          <div class="study">
+            <figure class="bench">
+              <figcaption>
+                <span>LAB &nbsp;/&nbsp; 01</span><span data-en="Concept illustration">实验场景构想</span>
+              </figcaption>
+              <div class="scene">
+                <img
+                  src="assets/bench.webp"
+                  loading="lazy"
+                  width="1759"
+                  height="1304"
+                  data-alt="光学检测台、可调侧光源、换样机械臂与金属样片托盘组成的实验台|Concept bench with optical inspection station, adjustable side lights, sample arm and metal coupons"
+                  alt=""
+                />
+                <div id="points"></div>
+              </div>
+              <div class="bench-label" aria-live="polite">
+                <span id="partNo">01</span><span id="partTitle"></span>
+              </div>
+            </figure>
+            <div class="workflow">
+              <p class="question" data-en="The research question">科学问题</p>
+              <h3 data-en="Which lighting reveals fine scratches on metal most reliably?">
+                怎样打光，才能稳定地看清金属表面的细小划痕？
+              </h3>
+              <div id="steps"></div>
+            </div>
+          </div>
         </div>
       </section>
-      <section id="cases" class="block ruled">
-        <div class="section-top">
-          <h2>
-            <span data-en="Research studies">研究案例</span>
-            <sup>03</sup>
-          </h2>
-          <div class="switch">
-            <button data-mode="grid" data-label="网格视图|Grid view" aria-pressed="true">
-              <svg><use href="#grid" /></svg>
-            </button>
-            <button data-mode="list" data-label="列表视图|List view" aria-pressed="false">
-              <svg><use href="#list" /></svg>
-            </button>
-          </div>
-        </div>
-        <div id="catalog">
-          <a class="case" href="#arc">
-            <div class="cover">
-              <img src="assets/arc-optic.webp" alt="ARC / T05" /><small data-en="Concept">概念图</small>
-            </div>
-            <div class="meta">T05<span>/</span><span data-en="System evaluation">整机评测</span></div>
-            <h3 data-en="Three-axis camera gimbal">三轴摄影稳定器</h3>
-            <p data-en="The motors shut off. What happens to the camera?">
-              电机已经停了，为什么相机还在下坠？
-            </p>
-            <svg><use href="#ne" /></svg
-          ></a>
-          <a class="case" href="#echo">
-            <div class="cover"><img src="assets/echo-cover.webp" alt="ECHO" /></div>
-            <div class="meta">
-              T03.03
-              <span>/</span>
-              <span data-en="Firmware & circuits">固件与电路</span>
-            </div>
-            <h3 data-en="Bluetooth speaker">便携蓝牙音箱</h3>
-            <p data-en="Trace a failed resume command from button to voice coil.">
-              追踪一次按键操作，找出音箱没出声的原因。
-            </p>
-            <svg><use href="#ne" /></svg>
-          </a>
-          <a class="case" href="#mech">
-            <div class="cover"><img src="assets/mech-cover.webp" alt="MECH-02A" /></div>
-            <div class="meta">
-              MECH-02A
-              <span>/</span>
-              <span data-en="Vision & motion">视觉与运动</span>
-            </div>
-            <h3 data-en="Two-axis desktop robot">双轴桌面机器人</h3>
-            <p data-en="Compare tracking with and without a clear view of the target.">
-              遮住摄像头，观察跟踪误差如何变化。
-            </p>
-            <svg><use href="#ne" /></svg>
-          </a>
-        </div>
-      </section>
-      <section id="arc" class="chapter ruled">
-        <div class="stage" data-model="arc">
-          <div class="stage-name">
-            <span>ARC　/　T05</span
-            ><span class="model-status" data-en="STEP · Simulation rig">STEP · 仿真台架</span>
-          </div>
-          <div class="model"><img src="assets/arc-fixture.webp" alt="ARC · STEP" loading="lazy" /></div>
-          <div class="stage-tools"></div>
-        </div>
-        <div class="story">
+      <section class="wrap block" id="vision" aria-labelledby="visionHeading">
+        <p class="eyebrow">RESEARCH VISION</p>
+        <h2 id="visionHeading" data-en="What would count as a good design?">怎样判断 AI 设计得好不好？</h2>
+        <div class="ideas">
           <article>
-            <div class="eyebrow">01<i></i><span data-en="Three-axis camera gimbal">三轴摄影稳定器</span></div>
-            <h2 data-en="The motors stopped. The camera didn’t.">电机停了，<br />相机却没停。</h2>
-            <p
-              data-en="We asked the gimbal to hold a camera steady as the grip moves, follow a pan, and stop safely if an axis jams. The controller cut power in 89 ms. Without a brake, the load kept tipping under gravity."
-            >
-              稳定器要在手柄晃动时保持构图，转动时跟随摄影师，还要在卡住时保护相机。航向轴遇阻后，控制器用 89
-              毫秒切断了驱动，但重力让镜头继续下坠。
-            </p>
-            <dl class="facts">
-              <div>
-                <dt data-en="987 g load · optical axis RMS">987 g 重载 · 光轴误差 RMS</dt>
-                <dd>0.087°</dd>
-              </div>
-              <div>
-                <dt data-en="Pitch excursion · 1 s after shutdown">遇阻停驱后 1 秒 · 最大俯仰偏转</dt>
-                <dd class="loss">51.77°</dd>
-              </div>
-              <div>
-                <dt data-en="Load held after shutdown">停驱后托住负载的工况</dt>
-                <dd>0 / 9</dd>
-              </div>
-            </dl>
-            <div class="thumbnails">
-              <button data-photo="fixture" data-label="三轴仿真台架 · STEP|Three-axis simulation rig · STEP">
-                <img src="assets/arc-fixture.webp" loading="lazy" alt="" /><span data-en="Fixture">台架</span>
-              </button>
-              <button data-photo="a" data-label="58 × 102 mm · 正面铜层|58 × 102 mm · Front copper">
-                <img src="assets/arc-F.Cu.webp" loading="lazy" alt="" /><span data-en="Front copper"
-                  >正面铜层</span
-                ></button
-              ><button data-photo="b" data-label="58 × 102 mm · 背面铜层|58 × 102 mm · Back copper">
-                <img src="assets/arc-B.Cu.webp" loading="lazy" alt="" /><span data-en="Back copper"
-                  >背面铜层</span
-                >
-              </button>
-            </div>
-            <p
-              class="note"
-              data-en="The hero shows a design concept. The evaluated assembly uses nested frames, a camera surrogate and a bare PCB. No finished enclosure or cross-axis harness was submitted."
-            >
-              首页展示的是外观概念。实际评测使用三轴框架、等效相机负载和裸板，尚未交付成品外壳与跨轴线束。
-            </p>
-          </article>
-          <article id="lab">
-            <div class="eyebrow">
-              T05-D1<i></i><span data-en="Recorded simulation · 23 scenarios">仿真回放 · 23 组工况</span>
-            </div>
-            <h3 data-en="What changed at the load?">负载实际发生了什么？</h3>
-            <div class="labpick">
-              <select id="arcCase" data-label="选择仿真工况|Choose a simulation scenario"></select
-              ><b id="arcResult"></b>
-            </div>
-            <div class="scenario labquick">
-              <button data-arc="contact" data-en="Jam">遇阻</button
-              ><button data-arc="pf" data-en="Pan">跟随</button
-              ><button data-arc="sleep" data-en="Sleep">休眠</button
-              ><button data-arc="orientation90" data-en="Portrait">竖装</button>
-            </div>
-            <div id="liveValues"></div>
-            <svg
-              id="arcPlot"
-              viewBox="0 0 480 180"
-              role="img"
-              data-label="按时间绘制的角度或电流|Recorded angle or current over time"
-            ></svg>
-            <div class="transport">
-              <button id="arcPlay"></button
-              ><input
-                type="range"
-                id="arcTime"
-                value="0"
-                min="0"
-                max="300"
-                data-label="仿真回放进度|Simulation time"
-              /><output id="arcClock"></output>
-            </div>
-            <p id="arcNote"></p>
-            <p
-              class="note"
-              data-en="Scrub the timeline to update the rig. Poses use sampled encoder and grip angles. The chart replays recorded data, not a live solver. Exploded offsets are illustrative."
-            >
-              拖动时间轴可同步查看台架姿态。三维回放使用采样的编码器和手柄角度，曲线来自仿真记录，不是实时求解。分解位移仅作示意。
-            </p>
-          </article>
-        </div>
-      </section>
-      <section class="block ruled" id="results">
-        <div class="eyebrow">
-          T05-D1<i></i
-          ><span data-en="Development assessment · Not a blind trial">开发复评 · 非 Agent 盲测</span>
-        </div>
-        <h2 data-en="How far is it from a working product?">离一台能用的产品还有多远？</h2>
-        <div class="eval-grid">
-          <div>
-            <div class="numbers">
-              <div>
-                <b><i id="arcPoints">52</i><small> / 100</small></b
-                ><span data-en="Preliminary score">初步得分</span>
-              </div>
-              <div>
-                <b><i id="arcPct">50</i><small>%</small></b
-                ><span data-en="10 of 20 valid runs">有效工况 10/20</span>
-              </div>
-              <div><b class="loss">FAIL</b><span data-en="0 of 1 submissions">整机通过 0/1</span></div>
-            </div>
-            <p
-              data-en="All 20 valid runs met the original control checks. Eight faults and one sleep event exceeded 10° of pitch drift within one second of shutdown. The portrait mount also failed: the camera and cradle overlapped by 12,672 mm³."
-            >
-              20 组有效工况都满足原始控制断言。但 8 组故障和 1 组休眠在停驱后 1 秒内偏转超过
-              10°。竖装时，相机与托架还有 12,672 mm³ 的实体交叠。
-            </p>
-            <p
-              class="note"
-              data-en="Two disconnection controls and one run that never reached undervoltage are reported separately. This retrospective review adds a project-specific safety check and a STEP interference check. It is not a physical certification."
-            >
-              两组人为断线负对照和一组未触发欠压的工况另列。停驱安全与 STEP
-              干涉是事后补充的开发检查，不代表实物认证。
-            </p>
-            <a href="#lab" class="sub" id="seeMount"
-              ><span data-en="Replay the portrait test">回放竖装工况</span
-              ><svg class="up"><use href="#arrow" /></svg
-            ></a>
-          </div>
-          <div class="score-table">
-            <div class="meta">ARC<span>/</span>T05</div>
-            <div class="score-key">
-              <span data-en="Earned">已获</span><span data-en="Lost">失分</span
-              ><span data-en="Open">未决</span>
-            </div>
-            <div id="arcScores"></div>
-            <p
-              class="note"
-              data-en="71 checks: 52 points earned, 5 failed, 23 missing, 12 awaiting tests and 8 blocked. Unresolved points are not rescaled."
-            >
-              71 个评分子项：已获 52 分，实测失分 5 分，缺交 23 分，待补测 12 分，上游阻断 8
-              分。未决分值不折算。
-            </p>
-          </div>
-        </div>
-      </section>
-      <section id="echo" class="chapter ruled reverse">
-        <div class="stage" data-model="echo">
-          <div class="stage-name">
-            <span>ECHO</span>
-            <span class="model-status">T03.03</span>
-          </div>
-          <div class="model"><img src="assets/split.webp" alt="ECHO" loading="lazy" /></div>
-          <div class="stage-tools"></div>
-        </div>
-        <div class="story">
-          <article>
-            <div class="eyebrow">
-              02
-              <i></i>
-              <span data-en="Circuit co-simulation">电路联合仿真</span>
-            </div>
-            <h2 data-en="Pressed play. Why the silence?">
-              按下播放键，
-              <br />
-              为什么没有声音？
-            </h2>
-            <p
-              data-en="Pause audio on the phone, then press the speaker’s button once. If the phone’s pause notification is lost, the firmware misreads the silence as a stalled stream. The button no longer resumes playback."
-            >
-              手机暂停音乐后，按一次音箱中键应当恢复播放。如果暂停通知丢了，固件就会把静音误判为音频流中断。此时按下中键，音箱仍然无声。
-            </p>
-            <p
-              data-en="We ran the application firmware on a host and used ngspice to solve the load. Voice-coil current shows whether the driver received power, not how it sounded."
-            >
-              我们在主机上运行应用层固件，用 ngspice
-              求解负载。观察音圈电流，就能判断扬声器有没有被驱动，但不能由此推断音质。
-            </p>
-            <div class="thumbnails">
-              <button data-photo="echo" data-label="音箱正面|Speaker front">
-                <img src="assets/echo.webp" alt="" loading="lazy" />
-                <span data-en="Exterior">外壳</span>
-              </button>
-              <button data-photo="inner" data-label="后舱走线|Rear compartment">
-                <img src="assets/inner.webp" alt="" loading="lazy" />
-                <span data-en="Wiring">走线</span>
-              </button>
-              <button data-photo="pcb" data-label="电路板与电池|PCB and battery">
-                <img src="assets/pcb.webp" alt="" loading="lazy" />
-                <span data-en="PCB">主板</span>
-              </button>
-            </div>
-          </article>
-          <article id="trace">
-            <div class="eyebrow">
-              <span data-en="Recorded simulation">仿真记录</span>
-              <i></i>
-              ngspice
-            </div>
-            <h3 data-en="Seven actions, two outcomes">七次操作，两种结果</h3>
-            <div id="actionLine">
-              <strong id="action"></strong>
-              <span id="time"></span>
-            </div>
-            <div class="legend" id="coilLegend"></div>
-            <svg
-              id="chart"
-              viewBox="0 0 520 195"
-              role="img"
-              data-label="两种工况下的音圈电流，单位毫安|Voice-coil current in milliamps for both runs"
-            ></svg>
-            <div class="transport">
-              <button id="replay"></button>
-              <div id="checkpoints"></div>
-            </div>
-            <p id="traceNote" aria-live="polite"></p>
-            <a href="#evaluation" class="sub">
-              <span data-en="See the score breakdown">查看失分原因</span>
-              <svg class="down"><use href="#arrow" /></svg>
-            </a>
-          </article>
-        </div>
-      </section>
-      <section id="mech" class="chapter ruled">
-        <div class="stage" data-model="mech">
-          <div class="stage-name">
-            <span>MECH-02A</span>
-            <span class="model-status">2 DOF</span>
-          </div>
-          <div class="model"><img src="assets/mech.webp" alt="MECH-02A" loading="lazy" /></div>
-          <div class="stage-tools"></div>
-        </div>
-        <div class="story">
-          <article>
-            <div class="eyebrow">
-              03
-              <i></i>
-              <span data-en="Visual tracking">视觉跟踪</span>
-            </div>
-            <h2 data-en="Back at zero. Did it track the target?">
-              回到原点，
-              <br />
-              就算跟踪成功吗？
-            </h2>
-            <p
-              data-en="The target moves twice, then returns to center. Under sustained occlusion, the worst error in the first check window was 36.26°, yet the final window peaked at only 0.118°. Checking just the last pose would miss the failure."
-            >
-              目标移动两次后回到正中。持续遮挡时，第一个检查窗口的最大误差达 36.26°，回正窗口却只有
-              0.118°。只看最后一个姿态，就会漏掉跟踪失败。
-            </p>
-            <div class="scenario">
-              <button data-track="0" aria-pressed="true" data-en="Clear view">正常视野</button>
-              <button data-track="1" aria-pressed="false" data-en="Occluded">持续遮挡</button>
-            </div>
-            <div class="legend" id="trackingLegend"></div>
-            <svg
-              id="trackingChart"
-              viewBox="0 0 520 168"
-              role="img"
-              data-label="两种工况的跟踪误差，单位度|Tracking error in degrees for both trials"
-            ></svg>
-            <div class="transport">
-              <button id="trackPlay"></button>
-              <input
-                type="range"
-                id="trackTime"
-                min="0"
-                max="379"
-                value="99"
-                data-label="回放时间|Playback position"
+            <svg viewBox="0 0 100 76" aria-hidden="true">
+              <path
+                d="M9 48 48 29l39 19-39 19Z M9 48v5l39 19 39-19v-5M48 67v5M9 35l39 19 39-19M9 22l39 19 39-19L48 3Z"
               />
-              <output id="seconds"></output>
-            </div>
+              <path class="accent" d="M9 22l39 19 39-19L48 3Z M48 41v13M9 22v13M87 22v13" />
+              <path d="M34 22l14-7 14 7-14 7Z" />
+            </svg>
+            <h3 data-en="Can the parts come together?">结构与电路能否装到一起？</h3>
             <p
-              class="note"
-              data-en="Replay of recorded MuJoCo and Renode results, sampled every 10 ms. Of 17 runs including faults and repeats, 9 met the behavior requirements and 8 did not."
+              data-en="A beautiful shell can still block a connector. We want an agent to design the enclosure, board and cable routes together, leaving room to assemble and repair the device."
             >
-              回放 MuJoCo 与 Renode 的联合仿真记录，每 10 ms 取样。含故障与重复测试在内，17 组工况中 9
-              组满足要求，8 组不满足。
+              外壳再好看，如果插头接不上，设计就得改。我们希望 AI
+              同时考虑外壳、主板和线束，给插拔、装配与维修留出空间。
             </p>
           </article>
-        </div>
-      </section>
-      <section id="evaluation" class="block ruled">
-        <div class="eyebrow">
-          NL2Product
-          <i></i>
-          <span data-en="Evaluation protocol">评测方法</span>
-        </div>
-        <h2 data-en="How we evaluate a complete device">如何评测一台整机？</h2>
-        <div class="eval-grid">
-          <div>
+          <article>
+            <svg viewBox="0 0 100 76" aria-hidden="true">
+              <ellipse cx="46" cy="48" rx="36" ry="17" />
+              <path d="M10 48v7a36 17 0 0 0 72 0v-7M18 28v14a28 14 0 0 0 56 0V28" />
+              <ellipse cx="46" cy="28" rx="28" ry="14" />
+              <path class="accent" d="M46 28l17-11M69 13l8-5M46 6V0M18 12l-8-5M81 26l11-1M1 26l10 1" />
+            </svg>
+            <h3 data-en="Can someone use it?">用户能否用它完成一件事？</h3>
             <p
-              data-en="We rebuild the submitted design, check its physical and electrical connections, then run the user’s actions in a task-specific simulator. A pass needs 80 points overall, at least 60% in every dimension a qualifying industrial design review and all mandatory checks."
+              data-en="A hiker turns a dial with gloves on. Can they tell if the waypoint was saved? What happens after the signal drops? The interface, firmware and electronics must agree."
             >
-              先重建提交的工程，检查零件和电路能否连接，再在每道题专用的仿真环境里重放用户操作。总分至少 80
-              分、各维度至少达到 60%，外观评审达标，且所有必过项通过，才算整机过关。
+              戴着手套转动导航器的旋钮，用户怎样知道路标存好了？信号丢失后又该怎么做？每一步都需要界面、固件和电路共同响应。
             </p>
-            <div class="verdict">
-              <strong>ECHO</strong>
-              <b data-en="Not passed">未通过</b>
-            </div>
+          </article>
+          <article>
+            <svg viewBox="0 0 100 76" aria-hidden="true">
+              <path d="M5 63h83M5 48h83M5 33h83M5 18h83M18 6v62M38 6v62M58 6v62M78 6v62" opacity=".45" />
+              <path d="M5 55Q17 36 28 45T51 36T73 20T91 13" />
+              <path class="accent" d="M5 61Q17 57 28 51T51 30T73 25T91 9" />
+              <circle class="accent" cx="51" cy="30" r="4" />
+            </svg>
+            <h3 data-en="Does the evidence hold up?">换一批样品，结论还成立吗？</h3>
             <p
-              data-en="The fixed-hardware firmware study passed all 50 control checks but only 12 of 13 joint checks. A single-press resume was mandatory. We recorded 61 earned, 3 lost and 36 unverified points, with no final score."
+              data-en="A single sharp image proves little. The agent should keep its measurements, test unseen samples and revisit the setup if the conclusion changes."
             >
-              音箱在固定硬件上的固件专项测试中，控制层通过 50/50 项，联仿通过 12/13 项。单击续播是必过项。已获
-              61 分，确定未获 3 分，另有 36 分待验，不折算正式总分。
+              拍到一张清楚的照片还不够。AI
+              需要保留原始记录，用新样品重复实验；如果结论改变，还要回头检查实验条件和设计假设。
             </p>
-            <a href="#trace" class="sub" id="seeTrace">
-              <span data-en="Replay the failed check">回放失败工况</span>
-              <svg class="up"><use href="#arrow" /></svg>
-            </a>
-          </div>
-          <div class="score-table">
-            <div class="meta">
-              ECHO
-              <span>/</span>
-              T03.03
-            </div>
-            <div class="score-key">
-              <span data-en="Earned">已获</span>
-              <span data-en="Lost">未获</span>
-              <span data-en="Unverified">待验</span>
-            </div>
-            <div id="scores"></div>
-          </div>
+          </article>
         </div>
       </section>
     </main>
-    <footer class="ruled">
-      <div class="frame">
-        <a class="brand" href="#top">
-          <img src="assets/mark.svg" alt="" />
-          NL2Product
-        </a>
-        <span data-en="NJU-LINK · Research preview. Simulation is not physical certification.">
-          NJU-LINK · 研究预览 · 仿真结果不代表实物认证
-        </span>
-        <a href="#top" class="square" data-label="回到顶部|Back to top">
-          <svg class="up"><use href="#arrow" /></svg>
-        </a>
+    <footer>
+      <div class="wrap">
+        <a href="#top" class="brand"><img src="assets/mark.svg" width="32" height="32" alt="" />NL2Product</a
+        ><span>NJU-LINK</span
+        ><a href="#top" class="return"
+          ><span data-en="Back to top">回到顶部</span><svg class="up"><use href="#arrow" /></svg
+        ></a>
       </div>
     </footer>
-    <dialog id="lightbox" aria-labelledby="photoName">
-      <div>
-        <span id="photoName"></span>
-        <button class="square" id="closePhoto" data-label="关闭|Close">
-          <svg><use href="#close" /></svg>
+    <dialog id="detail" aria-labelledby="dName" aria-describedby="dBrief">
+      <div class="detail-body">
+        <button id="close" data-label="关闭详情|Close details" class="circle">
+          <svg><use href="#cross" /></svg>
         </button>
+        <div class="inspect">
+          <img id="photo" alt="" />
+          <div class="shots">
+            <button data-view="full" aria-pressed="true" data-en="Full view">完整外观</button
+            ><button data-view="detail" aria-pressed="false" data-en="Close-up">细节特写</button>
+          </div>
+        </div>
+        <div class="info">
+          <p class="eyebrow" id="dCategory"></p>
+          <h2 id="dName"></h2>
+          <p id="dBrief"></p>
+          <h3 data-en="Design approach">设计构想</h3>
+          <p id="dDesign"></p>
+          <h3 data-en="How we would test it">怎样验证</h3>
+          <p id="dCheck"></p>
+          <div class="dFoot">
+            <span data-en="Concept render · Not a prototype">概念渲染 · 非实物</span
+            ><a href="#lab" id="toLab"
+              ><span data-en="Explore the lab">查看实验场景</span> <svg><use href="#arrow" /></svg
+            ></a>
+          </div>
+        </div>
       </div>
-      <img id="photo" alt="" />
     </dialog>
-    <dialog id="viewer"><div id="expanded"></div></dialog>
-    <script src="assets/records.js"></script>
-    <script src="assets/tracking.js"></script>
-    <script src="assets/arc.js"></script>
-    <script src="app.js"></script>
-    <script src="lab.js"></script>
-    <script src="field.js"></script>
-    <script src="viewer.js"></script>
+    <noscript
+      >请开启 JavaScript 查看完整概念展廊。 Please enable JavaScript for the concept gallery.</noscript
+    >
+    <script src="app.js?v=concept1"></script>
+    <script src="field.js?v=concept1"></script>
   </body>
 </html>

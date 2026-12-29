@@ -1,29 +1,25 @@
-# NL2Product
+# NL2Product · NJU-LINK
 
-**NJU-LINK · 研究预览 / Research preview**
+[中文概念站](https://nju-link.github.io/AINativeRobo/?lang=zh) · [English site](https://nju-link.github.io/AINativeRobo/?lang=en)
 
-给 AI 一份自然语言需求，它能否设计出装得起来、接得通、用户能操作的整机？[浏览中文版](https://nju-link.github.io/AINativeRobo/?lang=zh) · [Explore in English](https://nju-link.github.io/AINativeRobo/?lang=en)
+**从一句需求设计一件产品，从一个科学问题搭建一套实验。**
 
-This bilingual research site explores whether AI agents can design complete, working products. The examples show different stages of development. They are not a public leaderboard, independent agent results or physical certification.
+NL2Product 探索 AI 能否从自然语言出发，协调外观、机械结构、电子电路、软件和用户交互，完成一件可以制造、可以使用的产品。再进一步，如果研究者只给出科学目标，智能体能否自行选择设备、搭建环境、设计对照实验，并用新证据修正方案？
 
-| Study             | What to try                                                                                                                                                                       | How to read it                                                                                                                                                                                |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **ARC · T05**     | Switch between the industrial design concept and test fixture. Rotate or explode the STEP assembly, select one of 23 recorded conditions, and scrub yaw, pitch, roll and current. | Retrospective development assessment D1: **52/100**, **10/20** valid product scenarios, overall **FAIL (0/1)**. Two disconnection controls and one untriggered undervoltage run are separate. |
-| **ECHO · T03.03** | Inspect the PCB and wiring. Replay the seven actions and compare voice-coil currents at step 6.                                                                                   | Fixed-hardware study. Required resume failed. 61 earned, 3 lost, 36 unassessed.                                                                                                               |
-| **MECH-02A**      | Compare visible and occluded tracking, joint poses and angular error.                                                                                                             | Controlled simulation with fault injection. A centered final pose alone can conceal a tracking failure.                                                                                       |
+这是研究构想与工业设计概念展示。图像均为概念渲染，不代表已经制造的产品、AI 已独立完成的设计或经过验证的实验结果。
 
-## T05 · What was actually tested?
+## A design research concept
 
-首页稳定器是外观概念图。实际复评对象是三轴测试架、等效相机负载与裸板。记录来自开发联仿，未做独立 Agent 盲测。8 组异常退出和 1 组休眠在停驱后 1 秒内偏转超过项目的 10° 筛查线。竖装还发现了相机与托架的实体干涉。页面中的三维分解只是观察辅助，并不证明拆装路径可行。
+Could an AI agent turn an everyday request into a complete device? Could it go further and assemble the instruments needed to answer a scientific question? Explore six original industrial design studies and an illustrative inspection bench.
 
-The hero is an original visual concept, **not** the evaluated enclosure. The ARC viewer displays the simulated fixture from tessellated STEP parts. Poses follow recorded grip and encoder angles; displacements in exploded view are illustrative. The D1 checks identified nine unsupported stops and a 12,672 mm³ overlap in portrait orientation. The score comprises 52 earned points, 5 failed, 23 missing, 12 awaiting checks and 8 blocked. The shutdown and fit checks were added retrospectively.
+- **Everyday products:** ROAM, an offline trail navigator; MORA, a compact espresso machine; HALO, a counterbalanced task light.
+- **Scientific instruments:** LUMA, an optical inspection station; VENTO, a benchtop wind tunnel; FLEX, a three-point bend tester.
+- **Autonomous lab:** Explore how an agent might investigate which lighting reveals scratches on metal, from defining controls to testing on held-out samples.
 
-## Run locally
+These are concept renders and proposed checks, not physical prototypes, evidence of autonomous design or experimental results.
 
-Open `index.html` or run `python -m http.server 8080 --bind 127.0.0.1` from this directory. Use `?lang=zh` or `?lang=en`. No build, external CDN or simulation service required. GitHub Pages serves the root of `main`; keep `.nojekyll` and the relative assets.
+## Website
 
-- `field.js`: decorative orbital particles, paused off screen or with reduced motion. `viewer.js`: on-demand 3D assemblies with static fallbacks.
-- `lab.js` + `assets/arc.js`: T05 display telemetry at 10 ms intervals with extra samples at events and extrema. Scores come from full-resolution offline analysis, not the displayed samples.
-- `assets/records.js` and `assets/tracking.js`: speaker and robot simulation data. The site does not ship the engineering source, controller code or private verifier.
+Open `index.html` or serve this folder with `python -m http.server 8080 --bind 127.0.0.1`. Use `?lang=zh` or `?lang=en` and the anchors `#gallery`, `#lab`, `#vision`. GitHub Pages serves the repository root. No build step, remote fonts, API or simulation service is required.
 
-Third-party notices: [Three.js](assets/three.LICENSE.txt), [Space Grotesk](assets/space.LICENSE.txt), [Manrope](assets/manrope.LICENSE.txt).
+The site uses [Space Grotesk](assets/space.LICENSE.txt) and [Manrope](assets/manrope.LICENSE.txt). Product views, close-ups and the proposed optical bench are original Blender renders prepared for this concept site.

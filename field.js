@@ -1,104 +1,158 @@
-// Decorative orbital dust and engraved angle ticks. These are not sensor data.
+// A decorative field, independent of the product and experiment illustrations.
 (() => {
-  const shell = $('scanner'),
-    canvas = $('field'),
-    ctx = canvas.getContext('2d');
-  const stars = Array.from({ length: 1900 }, () => [
-    Math.random() * Math.PI * 2,
-    Math.random(),
-    Math.random(),
-    Math.random(),
-  ]);
-  let w,
-    h,
-    raf = 0,
-    visible = true,
-    last = 0,
-    moveX = 0,
-    moveY = 0,
-    targetX = 0,
-    targetY = 0;
-  function render(ms = 0) {
-    raf = 0;
-    if (!visible) return;
-    if (!still) {
-      raf = requestAnimationFrame(render);
-      if (ms - last < 33 && ms > 0) return;
-      last = ms;
+  const canvas = document.getElementById('field'),
+    ctx = canvas.getContext('2d'),
+    shell = canvas.parentElement;
+  const motion = document.getElementById('motion'),
+    art = document.querySelector('.object');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let still = reduced.matches,
+    visible = false,
+    frame,
+    width,
+    height,
+    time = 0,
+    stamp = 0,
+    x = 0,
+    y = 0,
+    tx = 0,
+    ty = 0;
+  let seed = 156;
+  const rnd = () => (seed = Math.imul(seed, 16807) >>> 0) / 4294967296;
+  const dots = Array.from({ length: 590 }, () => [rnd(), rnd(), rnd(), rnd()]);
+  const TAU = Math.PI * 2;
+  function arc(r, from, to, color, sy = 1, tilt = 0) {
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r, r * sy, tilt, from, to);
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  }
+  function render(now) {
+    if (!still && visible && !document.hidden) {
+      frame = requestAnimationFrame(render);
+      if (now - stamp < 32) return;
+      time += Math.min(60, now - stamp) * 0.001;
+      stamp = now;
     }
-    const time = still ? 0 : ms * 0.0001;
-    moveX = still ? 0 : moveX + (targetX - moveX) * 0.08;
-    moveY = still ? 0 : moveY + (targetY - moveY) * 0.08;
-    $('heroShot').style.transform =
-      `translate(${moveX * 9}px,${moveY * 6 + (still ? 0 : Math.sin(time * 7) * 3)}px) rotate(${moveX * 1.4}deg)`;
-    const r = Math.min(h * 0.417, w * 0.375);
+    const w = width,
+      h = height,
+      r = Math.min(h * 0.419, w * 0.326),
+      compact = w < 740;
+    x = still ? 0 : x + (tx - x) * 0.12;
+    y = still ? 0 : y + (ty - y) * 0.12;
+    art.style.transform = `translate(${x * 6}px, ${y * 4}px) rotate(${x * 0.47}deg)`;
     ctx.clearRect(0, 0, w, h);
     ctx.save();
-    ctx.translate(w * 0.51 - moveX * 6, h * 0.46 - moveY * 4);
-    ctx.beginPath();
-    ctx.strokeStyle = 'rgba(180,208,246,.18)';
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.stroke();
-    for (let i = 0; i < 180; i++) {
-      const a = (i * Math.PI) / 90 + time * 0.15;
-      let u = r + (i % 15 ? (i % 5 ? 3 : 6) : 12);
+    ctx.translate(0.5 * w - x * 5, 0.446 * h - y * 6);
+    ctx.lineWidth = 0.88;
+    const a = time * 0.046;
+    arc(r, 0, TAU, '#d4e7ff2e');
+    arc(r * 0.922, a + 0.4, a + 5.27, '#c7dfec1c');
+    arc(r, -2.55 + a, -2.36 + a, '#e1f8ff9e');
+    arc(r, 0.17 + a, 0.36 + a, '#d3fc5d99');
+    for (let i = 0; i < 144; i++) {
+      let angle = (i * TAU) / 144 + a;
+      const c = Math.cos(angle),
+        s = Math.sin(angle),
+        end = r + (i % 12 === 0 ? 10 : i % 3 === 0 ? 6 : 3);
+      ctx.strokeStyle = i % 12 === 0 ? '#f2faff85' : '#d4edff36';
       ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * (r + 1), Math.sin(a) * (r + 1));
-      ctx.lineTo(Math.cos(a) * u, Math.sin(a) * u);
-      ctx.strokeStyle = i % 15 ? '#cfddff42' : '#e4eeffae';
+      ctx.moveTo((r + 1) * c, (r + 1) * s);
+      ctx.lineTo(end * c, end * s);
       ctx.stroke();
     }
-    for (let i = 0; i < 3; i++) {
-      ctx.save();
-      ctx.rotate((i - 1) * 0.86 + time * 0.12);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, r * 1.39, r * (0.5 + 0.13 * i), 0, 0, Math.PI * 2);
-      ctx.strokeStyle = i === 1 ? '#fda26f45' : '#a6caff38';
-      ctx.stroke();
-      ctx.restore();
+    arc(r * 1.368, -0.92, 3.38, '#c5e6f731', 0.368, -0.48 + 0.06 * Math.cos(time * 0.19));
+    arc(r * 1.37, 3.51, 5.19, '#deeef81d', 0.368, -0.48 + 0.06 * Math.cos(time * 0.19));
+    for (const [u, v, j, k] of dots) {
+      const b = TAU * u + time * (0.018 + 0.021 * k),
+        rad = r * (0.54 + v * 1.32),
+        dx = rad * Math.cos(b) * 1.13,
+        dy = rad * Math.sin(b) * 0.73;
+      const intensity = Math.min(
+        1,
+        Math.max(0, 1.85 - Math.abs(dx) / r),
+        Math.max(0, (h * 0.438 - Math.abs(dy)) / 65),
+      );
+      if (intensity <= 0) continue;
+      ctx.globalAlpha = (0.16 + 0.65 * j * j) * (0.67 + 0.33 * Math.sin(time * 1.18 + u * 54)) * intensity;
+      ctx.fillStyle = k > 0.908 ? '#d3ff51' : '#e0ecf4';
+      const size = (j > 0.963 ? 2 : j > 0.6 ? 1.43 : 1) * (compact ? 0.8 : 1);
+      ctx.fillRect(dx, dy, size, size);
     }
-    for (const [a, k, j, q] of stars) {
-      const b = a + time * (0.3 + k * 0.45),
-        dist = r * (0.64 + j * 0.98),
-        x = Math.cos(b) * dist * 1.1,
-        y = Math.sin(b) * dist * (0.34 + 0.7 * q);
-      const size = k > 0.97 ? 2 : 1;
-      ctx.fillStyle = k > 0.94 ? '#ffab6d' : '#afd0ff';
-      ctx.globalAlpha =
-        (0.09 + 0.73 * k * k) *
-        (0.75 + 0.25 * Math.cos(time * 10 + a * 20)) *
-        Math.max(0, Math.min(1, (w / 2 - Math.abs(x)) / 60));
-      ctx.fillRect(x, y, size, size);
+    // A thin wave of points trails off either side of the optics.
+    for (let row = 0; row < 20; row++) {
+      for (let i = -55; i <= 55; i++) {
+        const u = i / 28,
+          j = row / 20,
+          dx = r * u,
+          dy =
+            r *
+            (0.51 +
+              0.13 * Math.sin(3.3 * u - 2.4 * j + time * 0.35) +
+              0.23 * Math.sin(2 * u + j + 1.2) +
+              j * 0.44);
+        ctx.globalAlpha =
+          Math.max(0, 1 - u * u * 0.25) *
+          Math.max(0, 1 - j) *
+          0.48 *
+          Math.max(0, Math.min(1, (h * 0.46 - dy) / 44));
+        ctx.fillStyle = '#c8dfed';
+        ctx.fillRect(dx, dy, 1.18, 1.18);
+      }
     }
     ctx.restore();
   }
   function refresh() {
-    cancelAnimationFrame(raf);
-    const d = Math.min(devicePixelRatio, 2);
-    w = shell.clientWidth;
-    h = shell.clientHeight;
-    canvas.width = w * d;
-    canvas.height = h * d;
-    ctx.setTransform(d, 0, 0, d, 0, 0);
-    render();
+    cancelAnimationFrame(frame);
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    if (!width || !height) return;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stamp = 0;
+    render(performance.now());
   }
-  document.addEventListener('motionchange', refresh);
+  function label() {
+    motion.classList.toggle('off', still);
+    motion.querySelector('use').setAttribute('href', still ? '#play' : '#pause');
+    const title =
+      document.documentElement.lang === 'en'
+        ? still
+          ? 'Play particle motion'
+          : 'Pause particle motion'
+        : still
+          ? '播放粒子动效'
+          : '暂停粒子动效';
+    motion.title = title;
+    motion.setAttribute('aria-label', title);
+  }
+  motion.onclick = () => {
+    still = !still;
+    label();
+    refresh();
+  };
+  reduced.onchange = (e) => {
+    still = e.matches;
+    label();
+    refresh();
+  };
+  shell.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch' || still) return;
+    const box = shell.getBoundingClientRect();
+    tx = ((e.clientX - box.left) / box.width) * 2 - 1;
+    ty = ((e.clientY - box.top) / box.height) * 2 - 1;
+  });
+  shell.onpointerleave = () => {
+    tx = ty = 0;
+  };
   new ResizeObserver(refresh).observe(shell);
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     refresh();
   }).observe(shell);
-  shell.onpointermove = (e) => {
-    let rect = shell.getBoundingClientRect();
-    targetX = ((e.clientX - rect.left) / w) * 2 - 1;
-    targetY = ((e.clientY - rect.top) / h) * 2 - 1;
-  };
-  shell.onpointerleave = () => {
-    targetX = targetY = 0;
-  };
-  for (const b of all('[data-shot]'))
-    b.onclick = () => {
-      shell.classList.toggle('rig', b.dataset.shot === 'fixture');
-      all('[data-shot]').forEach((el) => el.setAttribute('aria-pressed', b === el));
-    };
+  document.addEventListener('visibilitychange', refresh);
+  document.addEventListener('languagechange', label);
+  label();
 })();
