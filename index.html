@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#08090a" />
     <meta
       name="description"
-      content="NL2Hardware — Can an AI agent design an entire working device from a natural-language brief? Explore three hardware studies, interactive CAD assemblies and recorded simulation traces from NJU-LINK."
+      content="NL2Product — Can an AI agent design an entire working device from a natural-language brief? Explore three product studies, interactive assemblies and recorded simulation traces from NJU-LINK."
     />
-    <title>NL2Hardware — AINativeRobo · NJU-LINK</title>
+    <title>NL2Product — NJU-LINK</title>
     <link rel="icon" href="assets/mark.svg" />
     <link rel="stylesheet" href="style.css" />
   </head>
@@ -44,13 +44,13 @@
       <div class="frame mast">
         <a href="#top" class="brand">
           <img src="assets/mark.svg" alt="" />
-          AINativeRobo
+          NL2Product
         </a>
         <span class="org">NJU-LINK</span>
         <nav id="nav">
           <a href="#cases" data-en="Studies">研究案例</a>
-          <a href="#rift" data-en="Assembly">整机装配</a>
-          <a href="#echo" data-en="Simulation">联合仿真</a>
+          <a href="#arc" data-en="Gimbal lab">稳定器实验</a>
+          <a href="#echo" data-en="Speaker">音箱仿真</a>
           <a href="#evaluation" data-en="Evaluation">评测方法</a>
         </nav>
         <div class="lang">
@@ -70,51 +70,44 @@
     <main class="frame">
       <section class="hero" id="overview">
         <div class="scanner" id="scanner">
-          <img id="staticScan" src="assets/scan.webp" data-split="assets/scan-split.webp" alt="" />
-          <canvas
-            id="field"
-            tabindex="0"
-            data-label="巡检车点云。拖动或按方向键旋转|Rover point cloud. Drag or press arrow keys to rotate"
-          ></canvas>
+          <canvas id="field" aria-hidden="true"></canvas>
+          <div class="hero-shot" id="heroShot">
+            <img
+              src="assets/arc-product.webp"
+              id="concept"
+              fetchpriority="high"
+              data-label="T05 稳定器外观概念图，非受测成品|T05 concept, not the tested hardware"
+              alt="ARC / T05"
+            /><img
+              id="fixture"
+              src="assets/arc-fixture.webp"
+              data-label="真实复评的 STEP 台架|Evaluated STEP fixture"
+              alt="T05 / STEP"
+            />
+          </div>
         </div>
         <div class="intro">
-          <div class="eyebrow">
-            <i class="signal"></i>
-            Research Preview
-          </div>
-          <h1>
-            <span class="sr">NL2Hardware</span>
-            <img src="assets/wordmark.svg" alt="" />
-          </h1>
+          <div class="eyebrow"><i class="signal"></i> NJU-LINK　/　Research Preview</div>
+          <h1>NL2Product</h1>
           <p
-            data-en="Can AI design a working device from a product brief, down to the enclosure, PCB, wiring and firmware?"
+            data-en="Can an AI agent turn a written brief into a working product? We put the assembly, circuits and firmware to the test in one simulation."
           >
-            AI 能从一份需求书出发，设计出可用的整机吗？
-            <br />
-            我们用联合仿真检验结构、电路与固件的配合。
+            AI 能从一份需求书出发，设计出能用的整机吗？<br />在联合仿真中，检验结构、电路与交互的配合。
           </p>
           <div class="hero-links">
-            <a href="#cases" class="primary">
-              <span data-en="Explore studies">浏览研究案例</span>
-              <svg class="down"><use href="#arrow" /></svg>
-            </a>
-            <a href="#evaluation" class="sub">
-              <span data-en="Evaluation">评测方法</span>
-              <svg><use href="#ne" /></svg>
-            </a>
+            <a href="#cases" class="primary"
+              ><span data-en="Explore studies">浏览研究案例</span
+              ><svg class="down"><use href="#arrow" /></svg></a
+            ><a href="#lab" class="sub"
+              ><span data-en="Replay T05">回放稳定器实验</span><svg><use href="#ne" /></svg
+            ></a>
           </div>
         </div>
         <div class="scan-controls">
-          <span class="scan-name">
-            RIFT C4
-            <span>/</span>
-            <span data-en="CAD point cloud">CAD 点云</span>
-          </span>
-          <button id="explode" aria-pressed="false">
-            <svg><use href="#layers" /></svg>
-            <span data-en="Explode">分解</span>
-          </button>
-          <button id="motion"></button>
+          <span class="scan-name">T05　/　ARC</span
+          ><button data-shot="concept" aria-pressed="true" data-en="Concept">外观概念</button
+          ><button data-shot="fixture" aria-pressed="false" data-en="Test rig">仿真台架</button
+          ><button id="motion"></button>
         </div>
       </section>
       <section id="cases" class="block ruled">
@@ -133,19 +126,17 @@
           </div>
         </div>
         <div id="catalog">
-          <a class="case" href="#rift">
-            <div class="cover"><img src="assets/rift-cover.webp" alt="RIFT C4" /></div>
-            <div class="meta">
-              T04.2
-              <span>/</span>
-              <span data-en="Industrial design">工业设计</span>
+          <a class="case" href="#arc">
+            <div class="cover">
+              <img src="assets/arc-optic.webp" alt="ARC / T05" /><small data-en="Concept">概念图</small>
             </div>
-            <h3 data-en="Pipe inspection rover">管道巡检车</h3>
-            <p data-en="Compare two enclosure designs and inspect the clearances.">
-              对比两版外壳，检查轮拱与回转头的间隙。
+            <div class="meta">T05<span>/</span><span data-en="System evaluation">整机评测</span></div>
+            <h3 data-en="Three-axis camera gimbal">三轴摄影稳定器</h3>
+            <p data-en="The motors shut off. What happens to the camera?">
+              电机已经停了，为什么相机还在下坠？
             </p>
-            <svg><use href="#ne" /></svg>
-          </a>
+            <svg><use href="#ne" /></svg
+          ></a>
           <a class="case" href="#echo">
             <div class="cover"><img src="assets/echo-cover.webp" alt="ECHO" /></div>
             <div class="meta">
@@ -173,172 +164,156 @@
             <svg><use href="#ne" /></svg>
           </a>
         </div>
-        <details id="pilot">
-          <summary>
-            <svg><use href="#layers" /></svg>
-            <strong data-en="Inside an agent trial">一次 Agent 盲测</strong>
-            <span data-en="T04.1 · Tethered inspection rover">T04.1 · 有缆管道巡检车</span>
-          </summary>
-          <div class="pilot-grid">
-            <div>
-              <h3 data-en="What did the agent design?">模型实际设计了什么？</h3>
-              <p
-                data-en="With a product brief, component choices and a public simulator, the agent submitted body dimensions, a carrier-board layout, six wiring runs and control logic. The enclosure came from a template. This trial predates RIFT C4."
-              >
-                模型拿到任务书、可选零件和公开仿真工具，提交了车身参数、载板布线、六束线缆和控制逻辑。外壳由模板生成。这是
-                RIFT C4 之前的一次独立试验。
-              </p>
-              <p
-                data-en="One session, 11 tool calls, four revisions. The first passed all public scenarios. Select a version to see what the agent changed before submission."
-              >
-                同一次试验中，模型调用工具 11
-                次，提交前做了四版设计。第一版已通过公开工况，后三次是主动改进。点选版本查看变化。
-              </p>
-              <div class="scenario" id="versions">
-                <button data-v="0">V1</button>
-                <button data-v="1">V2</button>
-                <button data-v="2">V3</button>
-                <button data-v="3">V4</button>
-              </div>
-              <p id="revision" aria-live="polite"></p>
-            </div>
-            <div>
-              <div class="eyebrow">
-                V4
-                <i></i>
-                <span data-en="Public run P1 · position (m)">公开工况 P1 · 位置 (m)</span>
-              </div>
-              <svg
-                id="trip"
-                viewBox="0 0 520 195"
-                role="img"
-                data-label="巡检车行进、拍摄和返程的位置轨迹|Recorded rover position, including two stops for photographs"
-              ></svg>
-              <div class="transport">
-                <button id="tripPlay"></button>
-                <input
-                  type="range"
-                  min="0"
-                  max="396"
-                  value="152"
-                  id="tripTime"
-                  data-label="巡检车回放时间|Rover replay time"
-                />
-                <output id="tripReadout"></output>
-              </div>
-              <p
-                data-en="The final version passed 3 public and 8 held-out scenarios, with 29 valid captures. But five pairs of harnesses overlapped when modeled at a common height and assumed diameters. No formal device score was issued."
-              >
-                交卷后，公开 3 项、留出 8 项工况全部通过，29
-                次取证均有效。但在统一托盘高度和假定外径下，五对线束互相穿透。该试次没有正式整机分。
-              </p>
-            </div>
-          </div>
-        </details>
       </section>
-      <section id="rift" class="chapter ruled">
-        <div class="stage" data-model="rift">
+      <section id="arc" class="chapter ruled">
+        <div class="stage" data-model="arc">
           <div class="stage-name">
-            <span>RIFT C4</span>
-            <span class="model-status">T04.2</span>
+            <span>ARC　/　T05</span
+            ><span class="model-status" data-en="STEP · Simulation rig">STEP · 仿真台架</span>
           </div>
-          <div class="model"><img src="assets/exploded.webp" alt="RIFT C4" loading="lazy" /></div>
+          <div class="model"><img src="assets/arc-fixture.webp" alt="ARC · STEP" loading="lazy" /></div>
           <div class="stage-tools"></div>
         </div>
         <div class="story">
           <article>
-            <div class="eyebrow">
-              01
-              <i></i>
-              <span data-en="Assembly">整机装配</span>
-            </div>
-            <h2 data-en="Can the camera turn freely?">
-              镜头转动时，
-              <br />
-              会碰到舱盖吗？
-            </h2>
+            <div class="eyebrow">01<i></i><span data-en="Three-axis camera gimbal">三轴摄影稳定器</span></div>
+            <h2 data-en="The motors stopped. The camera didn’t.">电机停了，<br />相机却没停。</h2>
             <p
-              data-en="The rover must film the inside of a pipe while leaving the service hatch accessible. The camera, fork and rotating base share an axis. We check how close the moving head comes to the hatch and handle."
+              data-en="We asked the gimbal to hold a camera steady as the grip moves, follow a pan, and stop safely if an axis jams. The controller cut power in 89 ms. Without a brake, the load kept tipping under gravity."
             >
-              巡检车既要转动镜头拍摄管壁，又要给检修舱留出开盖空间。我们把光学头、叉架和回转座放在同一基准上，检查镜头转动时与舱盖、提手的距离。
+              稳定器要在手柄晃动时保持构图，转动时跟随摄影师，还要在卡住时保护相机。航向轴遇阻后，控制器用 89
+              毫秒切断了驱动，但重力让镜头继续下坠。
             </p>
             <dl class="facts">
               <div>
-                <dt data-en="Head to service assembly · conservative">回转头与检修组件 · 保守间距</dt>
-                <dd>
-                  5.50
-                  <small>mm</small>
-                </dd>
+                <dt data-en="987 g load · optical axis RMS">987 g 重载 · 光轴误差 RMS</dt>
+                <dd>0.087°</dd>
               </div>
               <div>
-                <dt data-en="Wheel arch · minimum sampled clearance">轮拱 · 最小采样间隙</dt>
-                <dd>
-                  2.21
-                  <small>mm</small>
-                </dd>
+                <dt data-en="Pitch excursion · 1 s after shutdown">遇阻停驱后 1 秒 · 最大俯仰偏转</dt>
+                <dd class="loss">51.77°</dd>
               </div>
               <div>
-                <dt data-en="Geometry checks · two builds">几何检查 · 两次独立构建</dt>
-                <dd>10 / 10</dd>
+                <dt data-en="Load held after shutdown">停驱后托住负载的工况</dt>
+                <dd>0 / 9</dd>
               </div>
             </dl>
-            <div class="thumbnails" id="roverViews">
-              <button data-photo="hero" data-label="巡检车总装|Rover assembly">
-                <img src="assets/hero.webp" alt="" loading="lazy" />
-                <span data-en="Assembly">总装</span>
+            <div class="thumbnails">
+              <button data-photo="fixture" data-label="三轴仿真台架 · STEP|Three-axis simulation rig · STEP">
+                <img src="assets/arc-fixture.webp" loading="lazy" alt="" /><span data-en="Fixture">台架</span>
               </button>
-              <button data-photo="head" data-label="光学头|Camera head">
-                <img src="assets/head.webp" alt="" loading="lazy" />
-                <span data-en="Camera">镜头</span>
-              </button>
-              <button data-photo="side" data-label="轮拱与车身|Wheel arches">
-                <img src="assets/side.webp" alt="" loading="lazy" />
-                <span data-en="Wheels">轮区</span>
-              </button>
-              <button data-photo="back" data-label="后端护套|Tether exit">
-                <img src="assets/back.webp" alt="" loading="lazy" />
-                <span data-en="Tether">缆线出口</span>
+              <button data-photo="a" data-label="58 × 102 mm · 正面铜层|58 × 102 mm · Front copper">
+                <img src="assets/arc-F.Cu.webp" loading="lazy" alt="" /><span data-en="Front copper"
+                  >正面铜层</span
+                ></button
+              ><button data-photo="b" data-label="58 × 102 mm · 背面铜层|58 × 102 mm · Back copper">
+                <img src="assets/arc-B.Cu.webp" loading="lazy" alt="" /><span data-en="Back copper"
+                  >背面铜层</span
+                >
               </button>
             </div>
             <p
               class="note"
-              data-en="This is a reference design for the task, not a blind agent run. Its electromechanical system has not been validated as a whole."
+              data-en="The hero shows a design concept. The evaluated assembly uses nested frames, a camera surrogate and a bare PCB. No finished enclosure or cross-axis harness was submitted."
             >
-              这是出题侧的参考设计，不是新一轮 Agent 盲测。新版整机尚未完成机电联合仿真。
+              首页展示的是外观概念。实际评测使用三轴框架、等效相机负载和裸板，尚未交付成品外壳与跨轴线束。
             </p>
           </article>
-          <article>
+          <article id="lab">
             <div class="eyebrow">
-              T04.1
-              <svg><use href="#arrow" /></svg>
-              T04.2
+              T05-D1<i></i><span data-en="Recorded simulation · 23 scenarios">仿真回放 · 23 组工况</span>
             </div>
-            <h3 data-en="What changed under the same finish?">去掉材质，外壳改了什么？</h3>
-            <p
-              data-en="The original task exposed seven body parameters but fixed the enclosure. The revision asks for editable surfaces, wheel guards and a removable hatch. Drag the divider to compare the two clay renders."
-            >
-              旧题只能调七个车身参数，外壳形状由程序固定。新版要求提交可编辑的壳体、护轮和检修舱结构。拖动下图分界线，对比同一材质下的两版设计。
-            </p>
-            <div id="compare" style="--cut: 42%">
-              <img src="assets/revised.webp" alt="T04.2" loading="lazy" />
-              <img src="assets/previous.webp" alt="T04.1" loading="lazy" />
-              <div>
-                <b>T04.1</b>
-                <b>T04.2</b>
-              </div>
-              <i>
-                <svg><use href="#move" /></svg>
-              </i>
-              <input
-                id="wipe"
+            <h3 data-en="What changed at the load?">负载实际发生了什么？</h3>
+            <div class="labpick">
+              <select id="arcCase" data-label="选择仿真工况|Choose a simulation scenario"></select
+              ><b id="arcResult"></b>
+            </div>
+            <div class="scenario labquick">
+              <button data-arc="contact" data-en="Jam">遇阻</button
+              ><button data-arc="pf" data-en="Pan">跟随</button
+              ><button data-arc="sleep" data-en="Sleep">休眠</button
+              ><button data-arc="orientation90" data-en="Portrait">竖装</button>
+            </div>
+            <div id="liveValues"></div>
+            <svg
+              id="arcPlot"
+              viewBox="0 0 480 180"
+              role="img"
+              data-label="按时间绘制的角度或电流|Recorded angle or current over time"
+            ></svg>
+            <div class="transport">
+              <button id="arcPlay"></button
+              ><input
                 type="range"
+                id="arcTime"
+                value="0"
                 min="0"
-                max="100"
-                value="42"
-                data-label="比较两版灰模|Compare clay models"
-              />
+                max="300"
+                data-label="仿真回放进度|Simulation time"
+              /><output id="arcClock"></output>
             </div>
+            <p id="arcNote"></p>
+            <p
+              class="note"
+              data-en="Scrub the timeline to update the rig. Poses use sampled encoder and grip angles. The chart replays recorded data, not a live solver. Exploded offsets are illustrative."
+            >
+              拖动时间轴可同步查看台架姿态。三维回放使用采样的编码器和手柄角度，曲线来自仿真记录，不是实时求解。分解位移仅作示意。
+            </p>
           </article>
+        </div>
+      </section>
+      <section class="block ruled" id="results">
+        <div class="eyebrow">
+          T05-D1<i></i
+          ><span data-en="Development assessment · Not a blind trial">开发复评 · 非 Agent 盲测</span>
+        </div>
+        <h2 data-en="How far is it from a working product?">离一台能用的产品还有多远？</h2>
+        <div class="eval-grid">
+          <div>
+            <div class="numbers">
+              <div>
+                <b><i id="arcPoints">52</i><small> / 100</small></b
+                ><span data-en="Preliminary score">初步得分</span>
+              </div>
+              <div>
+                <b><i id="arcPct">50</i><small>%</small></b
+                ><span data-en="10 of 20 valid runs">有效工况 10/20</span>
+              </div>
+              <div><b class="loss">FAIL</b><span data-en="0 of 1 submissions">整机通过 0/1</span></div>
+            </div>
+            <p
+              data-en="All 20 valid runs met the original control checks. Eight faults and one sleep event exceeded 10° of pitch drift within one second of shutdown. The portrait mount also failed: the camera and cradle overlapped by 12,672 mm³."
+            >
+              20 组有效工况都满足原始控制断言。但 8 组故障和 1 组休眠在停驱后 1 秒内偏转超过
+              10°。竖装时，相机与托架还有 12,672 mm³ 的实体交叠。
+            </p>
+            <p
+              class="note"
+              data-en="Two disconnection controls and one run that never reached undervoltage are reported separately. This retrospective review adds a project-specific safety check and a STEP interference check. It is not a physical certification."
+            >
+              两组人为断线负对照和一组未触发欠压的工况另列。停驱安全与 STEP
+              干涉是事后补充的开发检查，不代表实物认证。
+            </p>
+            <a href="#lab" class="sub" id="seeMount"
+              ><span data-en="Replay the portrait test">回放竖装工况</span
+              ><svg class="up"><use href="#arrow" /></svg
+            ></a>
+          </div>
+          <div class="score-table">
+            <div class="meta">ARC<span>/</span>T05</div>
+            <div class="score-key">
+              <span data-en="Earned">已获</span><span data-en="Lost">失分</span
+              ><span data-en="Open">未决</span>
+            </div>
+            <div id="arcScores"></div>
+            <p
+              class="note"
+              data-en="71 checks: 52 points earned, 5 failed, 23 missing, 12 awaiting tests and 8 blocked. Unresolved points are not rescaled."
+            >
+              71 个评分子项：已获 52 分，实测失分 5 分，缺交 23 分，待补测 12 分，上游阻断 8
+              分。未决分值不折算。
+            </p>
+          </div>
         </div>
       </section>
       <section id="echo" class="chapter ruled reverse">
@@ -480,18 +455,18 @@
       </section>
       <section id="evaluation" class="block ruled">
         <div class="eyebrow">
-          NL2Hardware
+          NL2Product
           <i></i>
-          <span data-en="Draft protocol v2">评测草案 v2</span>
+          <span data-en="Evaluation protocol">评测方法</span>
         </div>
         <h2 data-en="How we evaluate a complete device">如何评测一台整机？</h2>
         <div class="eval-grid">
           <div>
             <p
-              data-en="We rebuild the submitted design, check its physical and electrical connections, then run the user’s actions in a task-specific simulator. A pass needs 80 points overall, at least 60% in every dimension and all mandatory checks."
+              data-en="We rebuild the submitted design, check its physical and electrical connections, then run the user’s actions in a task-specific simulator. A pass needs 80 points overall, at least 60% in every dimension a qualifying industrial design review and all mandatory checks."
             >
-              先重建提交的工程，检查零件和电路能否连接，再在每道题专用的仿真环境里重放用户操作。总分至少
-              80 分、各维度至少达到 60%，且所有必过项通过，才算整机过关。
+              先重建提交的工程，检查零件和电路能否连接，再在每道题专用的仿真环境里重放用户操作。总分至少 80
+              分、各维度至少达到 60%，外观评审达标，且所有必过项通过，才算整机过关。
             </p>
             <div class="verdict">
               <strong>ECHO</strong>
@@ -500,8 +475,8 @@
             <p
               data-en="The fixed-hardware firmware study passed all 50 control checks but only 12 of 13 joint checks. A single-press resume was mandatory. We recorded 61 earned, 3 lost and 36 unverified points, with no final score."
             >
-              音箱在固定硬件上的固件专项测试中，控制层通过 50/50 项，联仿通过 12/13
-              项。单击续播是必过项。已获 61 分，确定未获 3 分，另有 36 分待验，不折算正式总分。
+              音箱在固定硬件上的固件专项测试中，控制层通过 50/50 项，联仿通过 12/13 项。单击续播是必过项。已获
+              61 分，确定未获 3 分，另有 36 分待验，不折算正式总分。
             </p>
             <a href="#trace" class="sub" id="seeTrace">
               <span data-en="Replay the failed check">回放失败工况</span>
@@ -528,7 +503,7 @@
       <div class="frame">
         <a class="brand" href="#top">
           <img src="assets/mark.svg" alt="" />
-          AINativeRobo
+          NL2Product
         </a>
         <span data-en="NJU-LINK · Research preview. Simulation is not physical certification.">
           NJU-LINK · 研究预览 · 仿真结果不代表实物认证
@@ -550,9 +525,9 @@
     <dialog id="viewer"><div id="expanded"></div></dialog>
     <script src="assets/records.js"></script>
     <script src="assets/tracking.js"></script>
-    <script src="assets/pilot.js"></script>
+    <script src="assets/arc.js"></script>
     <script src="app.js"></script>
-    <script src="assets/scan.js"></script>
+    <script src="lab.js"></script>
     <script src="field.js"></script>
     <script src="viewer.js"></script>
   </body>

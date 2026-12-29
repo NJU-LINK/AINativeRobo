@@ -5,6 +5,5 @@
 assets/*-mesh.js -diff
 assets/records.js -diff
 assets/three.min.js -diff
-assets/scan.js -diff
+assets/arc.js -diff
 assets/tracking.js -diff
-assets/pilot.js -diff

@@ -4,14 +4,14 @@ const all = (s) => [...document.querySelectorAll(s)];
 const hero = $('overview');
 const getPref = (key) => {
   try {
-    return localStorage.getItem(`nl2h.${key}`);
+    return localStorage.getItem(`nl2p.${key}`);
   } catch {
     return null;
   }
 };
 function savePref(key, v) {
   try {
-    localStorage.setItem(`nl2h.${key}`, v);
+    localStorage.setItem(`nl2p.${key}`, v);
   } catch {}
 }
 let en = (new URLSearchParams(location.search).get('lang') || getPref('lang')) === 'en';
@@ -130,15 +130,15 @@ const criteria = [
     'Check end-to-end load response, acoustics, power, protection and sourcing. Coil current failed to recover after a missed event.',
   ],
 ];
-function scoreTable() {
-  const open = all('#scores details').map((el) => el.open);
-  $('scores').innerHTML = records.scores
+function scoreTable(target = 'scores', rows = records.scores, explanations = criteria) {
+  const open = all('#' + target + ' details').map((el) => el.open);
+  $(target).innerHTML = rows
     .map(([key, earned, known, max], i) => {
       const caption = t(
         `已获 ${earned}，未获 ${known - earned}，待验 ${max - known}`,
         `${earned} earned, ${known - earned} lost, ${max - known} unverified`,
       );
-      return `<details ${open[i] ? 'open' : ''}><summary><b>${key}</b><span>${t(...scoreNames[i])}</span><div class="bar" role="img" aria-label="${caption}"><i style="width:${(100 * earned) / max}%"></i><em style="width:${(100 * (known - earned)) / max}%"></em></div><small>${earned} / ${max}</small></summary><p>${caption}${t('。', '. ')}${t(...criteria[i])}</p></details>`;
+      return `<details ${open[i] ? 'open' : ''}><summary><b>${key}</b><span>${t(...scoreNames[i])}</span><div class="bar" role="img" aria-label="${caption}"><i style="width:${(100 * earned) / max}%"></i><em style="width:${(100 * (known - earned)) / max}%"></em></div><small>${earned} / ${max}</small></summary><p>${caption}${t('。', '. ')}${t(...explanations[i])}</p></details>`;
     })
     .join('');
 }
@@ -149,7 +149,7 @@ all('[data-mode]').forEach(
       all('[data-mode]').forEach((btn) => btn.setAttribute('aria-pressed', b === btn));
     }),
 );
-$('wipe').oninput = () => $('compare').style.setProperty('--cut', $('wipe').value + '%');
+
 all('[data-photo]').forEach(
   (btn) =>
     (btn.onclick = () => {
@@ -236,9 +236,7 @@ function plot() {
   $('time').textContent = at + ' ms';
   $('action').textContent = `0${point + 1} / ${t(...actions[point])}`;
   $('coilLegend').innerHTML = v
-    .map(
-      (val, j) => `<span>${j ? t('漏通知', 'Lost') : t('正常', 'Normal')} ${val.toFixed(2)} mA</span>`,
-    )
+    .map((val, j) => `<span>${j ? t('漏通知', 'Lost') : t('正常', 'Normal')} ${val.toFixed(2)} mA</span>`)
     .join('');
   $('traceNote').textContent = t(...notes[point]);
   all('#checkpoints button').forEach((b, i) => {
@@ -264,7 +262,7 @@ function stopReplay() {
 $('replay').onclick = () => {
   if (timer) stopReplay();
   else {
-    stopTrip();
+    document.dispatchEvent(new Event('arcstop'));
     stopMotion();
     point = 0;
     timer = setInterval(() => {
@@ -318,7 +316,7 @@ function frameAt(ts) {
 $('trackPlay').onclick = () => {
   if (trackFrame) stopMotion();
   else {
-    stopTrip();
+    document.dispatchEvent(new Event('arcstop'));
     stopReplay();
     plot();
     const i = +$('trackTime').value;
@@ -342,85 +340,12 @@ all('[data-track]').forEach(
 function stopAll() {
   stopMotion();
   stopReplay();
-  stopTrip();
+  document.dispatchEvent(new Event('arcstop'));
   plot();
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopAll();
 });
-const revisions = [
-  [
-    '首版：跑通进管、拍摄、返程，三项公开工况全部通过。',
-    'Initial design: enter the pipe, capture images and return. All three public cases passed.',
-  ],
-  [
-    '明确启动与故障状态，调整返程触发条件。',
-    'Made startup and fault states explicit and revised the return threshold.',
-  ],
-  [
-    '接近终点时减速，先停车再转动镜头。',
-    'Slowed down near the endpoint and stopped before turning the camera.',
-  ],
-  [
-    '增加拍摄位置窗口，只在目标附近取证。这是最终交卷版本。',
-    'Limited capture to a window around each target. This was the submitted version.',
-  ],
-];
-let revision = 3,
-  tripTimer;
-function versionCaption() {
-  $('revision').textContent = t(...revisions[revision]);
-  all('[data-v]').forEach((b, i) => b.setAttribute('aria-pressed', i === revision));
-}
-all('[data-v]').forEach(
-  (b, i) =>
-    (b.onclick = () => {
-      revision = i;
-      versionCaption();
-    }),
-);
-const tripCursor = graph(
-  $('trip'),
-  [pilotPosition],
-  4.6,
-  [0, 1, 2, 3, 4],
-  [
-    [0, '0'],
-    [100, '10'],
-    [200, '20'],
-    [300, '30'],
-    [390, '39.6 s'],
-  ],
-  195,
-);
-function moveTrip() {
-  const i = +$('tripTime').value;
-  tripCursor(i, [pilotPosition[i]]);
-  $('tripReadout').textContent = `${(0.1 * i).toFixed(1)} s · ${pilotPosition[i].toFixed(2)} m`;
-  playLabel($('tripPlay'), tripTimer, t('四倍速回放公开工况', 'Replay public trial at 4× speed'));
-}
-function stopTrip() {
-  clearInterval(tripTimer);
-  tripTimer = null;
-  moveTrip();
-}
-$('tripTime').oninput = stopTrip;
-$('pilot').ontoggle = () => {
-  if (!$('pilot').open) stopTrip();
-};
-$('tripPlay').onclick = () => {
-  if (tripTimer) return stopTrip();
-  stopAll();
-  const first = +$('tripTime').value;
-  const start = performance.now() - (first === 396 ? 0 : first) * 25;
-  tripTimer = setInterval(() => {
-    const k = Math.min(396, Math.floor((performance.now() - start) / 25));
-    $('tripTime').value = k;
-    if (k === 396) stopTrip();
-    else moveTrip();
-  }, 32);
-  moveTrip();
-};
 function translate() {
   document.documentElement.lang = t('zh-CN', 'en');
   all('[data-en]').forEach((el) => {
@@ -429,8 +354,7 @@ function translate() {
   });
   all('[data-label]').forEach((el) => label(el, t(...el.dataset.label.split('|'))));
   all('[data-lang]').forEach((el) => el.setAttribute('aria-pressed', el.dataset.lang === t('zh', 'en')));
-  moveTrip();
-  versionCaption();
+
   plot();
   trackButton();
   updateTracking();

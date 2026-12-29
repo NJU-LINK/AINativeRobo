@@ -4,20 +4,11 @@
     scripts = new Map();
   window.meshData = window.meshData || {};
   const offsets = {
-    nose: [34, 0, 0],
-    rear: [-27, 0, 0],
-    hull: [0, 0, -10],
-    inside: [0, 0, 6],
-    loom: [0, 0, 13],
-    seal: [0, 0, 24],
-    cowl: [0, 0, 34],
-    hatch: [0, 0, 59],
-    handle: [0, 0, 72],
-    fork: [0, 0, 58],
-    pod: [0, 0, 85],
-    fasteners: [0, 0, 76],
-    'guard-1': [0, -39, 0],
-    guard1: [0, 39, 0],
+    yaw: [0, 0, -46],
+    pitch: [-114, 0, 24],
+    roll: [0, 0, 24],
+    load: [126, 0, 24],
+    board: [0, 0, -92],
   };
   const echoOffsets = {
     grill: 129,
@@ -71,9 +62,7 @@
       const verts = Float32Array.from(new Int16Array(ab, offset, v * 3), (a) => a / 180);
       offset += 6 * v;
       const indices =
-        v < 65536
-          ? new Uint16Array(ab, offset, f * 3)
-          : new Uint32Array(ab.slice(offset, offset + 12 * f));
+        v < 65536 ? new Uint16Array(ab, offset, f * 3) : new Uint32Array(ab.slice(offset, offset + 12 * f));
       offset += indices.byteLength;
       geom.setAttribute('position', new THREE.BufferAttribute(verts, 3));
       geom.setIndex(new THREE.BufferAttribute(indices, 1));
@@ -89,12 +78,7 @@
       if (type === 'mech') mat.flatShading = true;
       const model = new THREE.Mesh(geom, mat);
       model.name = name;
-      const dir =
-        type === 'echo'
-          ? [0, echoOffsets[group] || 0, 0]
-          : group.startsWith('wheel')
-            ? [0, group.endsWith('L') ? -64 : 64, 0]
-            : offsets[group] || [0, 0, 0];
+      const dir = type === 'echo' ? [0, echoOffsets[group] || 0, 0] : offsets[group] || [0, 0, 0];
       model.userData = { group, dir, clay, high, mat };
       objects.add(model);
     }
@@ -109,9 +93,9 @@
       box = stage.querySelector('.model'),
       bar = stage.querySelector('.stage-tools'),
       poster = box.querySelector('img');
-    const isRift = kind === 'rift',
+    const arc = kind === 'arc',
       mech = kind === 'mech',
-      initialYaw = isRift ? 0.67 : mech ? 1.98 : -0.61;
+      initialYaw = arc ? 1.01 : mech ? 1.98 : -0.61;
     const info = document.createElement('div');
     info.className = 'instruction';
     box.append(info);
@@ -141,18 +125,16 @@
       clay = bar.querySelector('.clay'),
       reset = bar.querySelector('.reset'),
       expand = bar.querySelector('.expand');
-    let head, panValue, trackToggle;
-    if (isRift) {
-      const control = document.createElement('div');
-      control.className = 'pan-control';
-      control.innerHTML = `<label for="headAngle"></label><input type="range" id="headAngle" min="-90" max="90" value="0"/><output>0°</output>`;
-      stage.querySelector('.stage-name').insertBefore(control, status);
-      head = $('headAngle');
-      panValue = control.querySelector('output');
-      head.oninput = () => {
-        panValue.textContent = head.value + '°';
-        schedule();
-      };
+    let trackToggle, arcToggle;
+    if (arc) {
+      arcToggle = document.createElement('button');
+      arcToggle.className = 'trackToggle';
+      bar.prepend(arcToggle);
+      arcToggle.onclick = () => $('arcPlay').click();
+      document.addEventListener('arcbutton', (e) => {
+        arcToggle.dataset.playing = String(e.detail);
+        caption();
+      });
     }
     if (mech) {
       trackToggle = document.createElement('button');
@@ -164,12 +146,17 @@
       );
     }
     function disabled(state) {
-      if (head) head.disabled = state;
       for (const item of bar.querySelectorAll('button,input')) item.disabled = state;
     }
     function caption() {
       bar.querySelector('label').textContent = mech ? t('时间', 'Time') : t('分解', 'Explode');
-      if (head) head.previousElementSibling.textContent = t('镜头转角', 'Camera pan');
+
+      if (arc)
+        playLabel(
+          arcToggle,
+          arcToggle.dataset.playing === 'true',
+          t('播放当前工况', 'Play selected scenario'),
+        );
       if (mech) playLabel(trackToggle, trackFrame, t('回放跟踪过程', 'Play tracking trial'));
       label(reset, t('复位', 'Reset'));
       clay.textContent = t('灰模', 'Clay');
@@ -181,15 +168,19 @@
       else
         info.textContent =
           hit?.name ||
-          (!mech && !isRift && +range.value > 0
+          (!mech && !arc && +range.value > 0
             ? t('分解视图隐藏线束 · 点选零件', 'Wiring hidden in exploded view · Select a part')
             : t('拖动旋转 · 点选零件', 'Drag to rotate · Select a part'));
     }
+    function arcStatus() {
+      if (arc)
+        status.textContent = `STEP  /  ${$('arcCase').selectedOptions[0].textContent} · ${$('arcClock').textContent}`;
+    }
     function refresh() {
+      arcStatus();
       if (mech) range.value = $('trackTime').value;
       readout.textContent = mech ? ((+range.value + 1) / 100).toFixed(2) + 's' : range.value + '%';
-      if (mech)
-        status.textContent = selectedTrack ? t('持续遮挡', 'OCCLUDED') : t('正常视野', 'CLEAR VIEW');
+      if (mech) status.textContent = selectedTrack ? t('持续遮挡', 'OCCLUDED') : t('正常视野', 'CLEAR VIEW');
       caption();
       schedule();
     }
@@ -211,8 +202,8 @@
         renderer.setSize(w, h, false);
       const aspect = w / h;
       const span =
-        (isRift
-          ? Math.max(312 + 109 * d, (220 + 142 * d) * aspect)
+        (arc
+          ? Math.max(274 + 150 * d, (282 + 137 * d) * aspect)
           : mech
             ? Math.max(178, 186 * aspect)
             : Math.max(219 + 217 * d, (191 + 91 * d) * aspect)) / scale;
@@ -221,18 +212,14 @@
       camera.top = span / 2 / aspect;
       camera.bottom = -camera.top;
       camera.updateProjectionMatrix();
-      const focus = isRift
-        ? new THREE.Vector3(-9, 0, 34 + d * 39)
+      const focus = arc
+        ? new THREE.Vector3(0, 0, -17 - 25 * d)
         : mech
           ? new THREE.Vector3(0, 0, 3)
           : new THREE.Vector3(0, -6 * d, 0);
-      const direction = free || mech ? yaw : yaw + (isRift ? 0.32 : -0.41) * d;
+      const direction = free || mech ? yaw : yaw + (arc ? -0.51 : -0.41) * d;
       camera.position
-        .set(
-          Math.sin(direction) * Math.cos(pitch),
-          Math.cos(direction) * Math.cos(pitch),
-          Math.sin(pitch),
-        )
+        .set(Math.sin(direction) * Math.cos(pitch), Math.cos(direction) * Math.cos(pitch), Math.sin(pitch))
         .multiplyScalar(750)
         .add(focus);
       camera.lookAt(focus);
@@ -243,12 +230,7 @@
         ob.material = ob === hit ? high : gray ? clay : mat;
         if (mech) {
           // Joint origins are z=20 and 107 mm in the source assembly, centered here at z=60.
-          ob.rotation.set(
-            0,
-            group === 'tilt' ? -tilt * toRad : 0,
-            group === 'base' ? 0 : pan * toRad,
-            'ZYX',
-          );
+          ob.rotation.set(0, group === 'tilt' ? -tilt * toRad : 0, group === 'base' ? 0 : pan * toRad, 'ZYX');
           if (group === 'tilt')
             ob.position
               .set(0, 0, -47)
@@ -256,11 +238,26 @@
               .add(new THREE.Vector3(0, 0, 47));
         } else {
           ob.position.fromArray(dir).multiplyScalar(d);
-          if (isRift && (group === 'fork' || group === 'pod')) {
-            const a = +head.value * toRad;
-            ob.rotation.z = a;
-            ob.position.x += 66 * (1 - Math.cos(a));
-            ob.position.y -= 66 * Math.sin(a);
+          if (arc) {
+            const pose = window.arcPose;
+            const [, , , , gy, gp, gr, ey, ep, er] = pose.row;
+            const rot = (x, y, z) =>
+              new THREE.Quaternion().setFromEuler(new THREE.Euler(x * toRad, y * toRad, z * toRad, 'ZYX'));
+            ob.quaternion.copy(rot(gr, gp, gy));
+            if (group !== 'board')
+              ob.quaternion.multiply(
+                rot(['load', 'roll'].includes(group) ? er : 0, group === 'yaw' ? 0 : ep, ey),
+              );
+            if (group === 'load') {
+              if (pose.id === 'orientation90') ob.quaternion.multiply(rot(90, 0, 0));
+              ob.position.add(
+                new THREE.Vector3(
+                  ({ front_heavy: 14, rear_heavy: -14, light_lock: 0.75 }[pose.id] ?? 2) - 2,
+                  0,
+                  0,
+                ).applyQuaternion(ob.quaternion),
+              );
+            }
           }
         }
       }
@@ -268,7 +265,7 @@
       poster.style.opacity = '0';
     }
     function scrollStage() {
-      if (mech || manual || anchor || !shown) return;
+      if (mech || arc || manual || anchor || !shown) return;
       const rect = chapter.getBoundingClientRect();
       const small = matchMedia('(max-width:760px)').matches;
       const amount = still
@@ -285,7 +282,7 @@
       }
     }
     function releaseAuto() {
-      if (!free && !mech) yaw += ((isRift ? 0.32 : -0.41) * Number(range.value)) / 100;
+      if (!free && !mech) yaw += ((arc ? -0.51 : -0.41) * Number(range.value)) / 100;
       free = true;
       manual = true;
     }
@@ -366,7 +363,7 @@
       poster.style.opacity = '1';
       if (canvas) canvas.hidden = true;
       bar.hidden = true;
-      if (head) head.parentNode.hidden = true;
+
       caption();
     }
     async function load() {
@@ -431,6 +428,11 @@
       document.addEventListener('motionchange', scrollStage);
     } else document.addEventListener('tracking', refresh);
     document.addEventListener('language', refresh);
+    if (arc)
+      document.addEventListener('arcpose', () => {
+        schedule();
+        arcStatus();
+      });
     range.oninput = () => {
       hit = null;
       if (mech) {
@@ -457,10 +459,6 @@
       hit = null;
       clay.setAttribute('aria-pressed', false);
       range.value = 0;
-      if (head) {
-        head.value = 0;
-        panValue.textContent = '0°';
-      }
       if (mech) {
         stopMotion();
         $('trackTime').value = 0;
