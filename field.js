@@ -1,4 +1,4 @@
-// A decorative field, independent of the product and experiment illustrations.
+// A decorative field, independent of the product illustrations.
 (() => {
   const canvas = document.getElementById('field'),
     ctx = canvas.getContext('2d'),

@@ -6,11 +6,11 @@
     <meta name="theme-color" content="#0b0d0e" />
     <meta
       name="description"
-      content="NL2Product 是 NJU-LINK 的研究构想：让 AI 从一句自然语言需求开始设计整机，再从一个科学问题出发搭建实验室。浏览六款工业设计概念与光学实验设想。"
+      content="NL2Product 探索如何让 AI 从产品说明书出发，完成外观、结构、电路、布线和软件设计，并按说明书验证整机。浏览八类应用场景和十一款概念产品。"
     />
     <title>NL2Product — NJU-LINK</title>
     <link rel="icon" href="assets/mark.svg" />
-    <link rel="stylesheet" href="style.css?v=concept1" />
+    <link rel="stylesheet" href="style.css?v=spec2" />
   </head>
   <body id="top">
     <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -34,9 +34,9 @@
         <a href="#top" class="brand"><img src="assets/mark.svg" alt="" width="32" height="32" />NL2Product</a>
         <nav id="nav" data-label="主导航|Main navigation">
           <a href="#top" data-en="Overview" aria-current="location">项目概览</a>
-          <a href="#gallery" data-en="Concepts">概念展廊</a>
-          <a href="#lab" data-en="Autonomous lab">自主实验室</a>
-          <a href="#vision" data-en="Research vision">研究愿景</a>
+          <a href="#gallery" data-en="Applications">应用场景</a>
+          <a href="#process" data-en="Design process">设计过程</a>
+          <a href="#vision" data-en="Acceptance">整机验收</a>
         </nav>
         <div class="lang">
           <svg><use href="#globe" /></svg
@@ -57,21 +57,21 @@
           <div class="copy">
             <p class="eyebrow">NJU-LINK <i></i> RESEARCH CONCEPT</p>
             <h1 id="title">NL2Product</h1>
-            <h2 data-en="AI that designs products and builds labs.">让 AI 设计产品，也搭建实验室。</h2>
+            <h2 data-en="From a specification to a complete product.">从一份说明书，到一件完整产品。</h2>
             <p
               class="lead"
-              data-en="We want AI to turn a brief into a complete device, from enclosure to electronics to interaction. Could it also build the experiment needed to answer a scientific question?"
+              data-en="Our goal is for AI to design the enclosure, mechanics, electronics and software, wire and assemble the product, then test it as a user would."
             >
-              我们想让 AI
-              读懂一句需求，设计整机的结构、电路和交互。面对科学问题，它还要自己搭建实验，用证据改进方案。
+              我们希望 AI
+              根据说明书设计外观、结构、电路和交互软件。完成布线与装配后，再像用户一样操作整机，逐项验证功能。
             </p>
             <div class="actions">
               <a class="primary" href="#gallery"
-                ><span data-en="Explore concepts">浏览概念展廊</span
+                ><span data-en="Browse applications">浏览应用场景</span
                 ><svg class="down"><use href="#arrow" /></svg
               ></a>
-              <a class="secondary" href="#lab"
-                ><span data-en="Explore the lab">走进自主实验室</span><svg><use href="#ne" /></svg
+              <a class="secondary" href="#process"
+                ><span data-en="Trace a design">查看设计过程</span><svg><use href="#ne" /></svg
               ></a>
             </div>
           </div>
@@ -83,12 +83,12 @@
               aria-haspopup="dialog"
               data-label="查看当前概念|Explore featured concept"
             >
-              <img id="heroProduct" src="assets/luma.webp" fetchpriority="high" alt="LUMA" />
+              <img id="heroProduct" src="assets/roam.webp" fetchpriority="high" alt="ROAM" />
             </button>
             <button class="tag" id="tag" aria-haspopup="dialog">
               <span
-                ><b id="tagName">LUMA</b><svg><use href="#ne" /></svg></span
-              ><span id="tagTitle" aria-live="polite">光学检测台</span>
+                ><b id="tagName">ROAM</b><svg><use href="#ne" /></svg></span
+              ><span id="tagTitle" aria-live="polite">离线导航器</span>
             </button>
             <div class="carousel">
               <button class="circle prev" data-step="-1" data-label="上一个概念|Previous concept">
@@ -97,7 +97,7 @@
               <div class="index">
                 <b id="current">01</b>
                 <div id="ticks"></div>
-                <span>06</span>
+                <span id="total">08</span>
               </div>
               <button class="circle" data-step="1" data-label="下一个概念|Next concept">
                 <svg><use href="#arrow" /></svg>
@@ -111,61 +111,60 @@
       </section>
       <section id="gallery" class="wrap block" aria-labelledby="galleryHeading">
         <div class="gallery-head">
-          <h2 id="galleryHeading"><span data-en="Concept gallery">概念展廊</span><sup>06</sup></h2>
-          <div class="filters" role="group" data-label="筛选概念|Filter concepts">
-            <button data-filter="all" aria-pressed="true" data-en="All">全部</button>
-            <button data-filter="product" aria-pressed="false" data-en="Everyday">日常产品</button>
-            <button data-filter="science" aria-pressed="false" data-en="Scientific">科学仪器</button>
+          <h2 id="galleryHeading"><span data-en="Applications">应用场景</span><sup id="count">08</sup></h2>
+          <div class="filters" role="group" data-label="展廊视图|Gallery view">
+            <button data-mode="sectors" aria-pressed="true" data-en="By sector">按领域</button>
+            <button data-mode="products" aria-pressed="false" data-en="All concepts">全部概念</button>
           </div>
         </div>
         <div id="grid"></div>
         <p class="notice">
           <span
-            data-en="Industrial design concepts only. The images illustrate proposed designs, not built or tested hardware."
-            >本页为工业设计概念展示。图中的设备与实验场景均为设计设想，并非已制成或通过验证的样机。</span
+            data-en="These eight sectors are proposed applications. The eleven concepts shown here are not manufactured or validated products."
+            >这八个领域是我们希望覆盖的方向。图中 11 款产品均为概念设计，不代表已经制造或通过验证。</span
           >
         </p>
       </section>
-      <section id="lab" class="block" aria-labelledby="labHeading">
+      <section id="process" class="block" aria-labelledby="processHeading">
         <div class="wrap">
-          <div class="lab-head">
+          <div class="process-head">
             <div>
-              <p class="eyebrow">AUTONOMOUS LAB</p>
-              <h2 id="labHeading" data-en="From a single instrument to a lab">
-                从设计一台仪器，到搭建实验室
-              </h2>
+              <p class="eyebrow">FROM SPEC TO PRODUCT</p>
+              <h2 id="processHeading" data-en="What goes into one button press?">按一下键，需要哪些设计？</h2>
             </div>
             <p
-              data-en="Start with a question, not an equipped lab. The agent would select and assemble instruments, design a controlled experiment and revise its setup in light of the evidence. Consider a metal inspection bench."
+              data-en="Consider a handheld navigator. For a hiker to save a waypoint with one press, the enclosure, switch, circuit board and software must work together. Select a number to follow the design."
             >
-              研究者只提出问题，不预先搭好环境。AI
-              要自己选择和组装仪器、安排对照实验，再根据测量结果修改方案。下面以金属表面检测为例。
+              以手持导航器为例。按键够得着吗？电路能识别这次按压吗？断电后路标还在吗？点选图中编号，查看每个部件的作用。
             </p>
           </div>
           <div class="study">
-            <figure class="bench">
+            <figure class="assembly">
               <figcaption>
-                <span>LAB &nbsp;/&nbsp; 01</span><span data-en="Concept illustration">实验场景构想</span>
+                <span>ROAM &nbsp; / &nbsp; TERRA</span
+                ><span data-en="Exploded concept view">整机分解示意</span>
               </figcaption>
               <div class="scene">
                 <img
-                  src="assets/bench.webp"
+                  src="assets/layers.webp"
                   loading="lazy"
-                  width="1759"
-                  height="1304"
-                  data-alt="光学检测台、可调侧光源、换样机械臂与金属样片托盘组成的实验台|Concept bench with optical inspection station, adjustable side lights, sample arm and metal coupons"
+                  width="1438"
+                  height="1170"
+                  data-alt="ROAM 手持导航器分解示意：前面板与显示屏、排线、主板、电池与后壳|ROAM exploded concept with front panel, display, ribbon cable, PCB, battery and rear housing"
                   alt=""
                 />
                 <div id="points"></div>
               </div>
-              <div class="bench-label" aria-live="polite">
+              <div class="assembly-label" aria-live="polite">
                 <span id="partNo">01</span><span id="partTitle"></span>
               </div>
             </figure>
             <div class="workflow">
-              <p class="question" data-en="The research question">科学问题</p>
-              <h3 data-en="Which lighting reveals fine scratches on metal most reliably?">
-                怎样打光，才能稳定地看清金属表面的细小划痕？
+              <p class="question" data-en="Product specification  /  ROAM">产品说明书节选 · ROAM</p>
+              <h3
+                data-en="“With a valid fix, hikers can press MARK with one gloved hand to save a waypoint offline. It must survive a restart.”"
+              >
+                “定位有效时，戴着手套也能单手按下 MARK 键，离线保存路标。重启后仍可查看。”
               </h3>
               <div id="steps"></div>
             </div>
@@ -173,8 +172,10 @@
         </div>
       </section>
       <section class="wrap block" id="vision" aria-labelledby="visionHeading">
-        <p class="eyebrow">RESEARCH VISION</p>
-        <h2 id="visionHeading" data-en="What would count as a good design?">怎样判断 AI 设计得好不好？</h2>
+        <p class="eyebrow">PRODUCT ACCEPTANCE</p>
+        <h2 id="visionHeading" data-en="Does the product meet its specification?">
+          对照说明书，怎样验收整机？
+        </h2>
         <div class="ideas">
           <article>
             <svg viewBox="0 0 100 76" aria-hidden="true">
@@ -184,12 +185,11 @@
               <path class="accent" d="M9 22l39 19 39-19L48 3Z M48 41v13M9 22v13M87 22v13" />
               <path d="M34 22l14-7 14 7-14 7Z" />
             </svg>
-            <h3 data-en="Can the parts come together?">结构与电路能否装到一起？</h3>
+            <h3 data-en="Do the parts fit the intended form?">外观符合要求，零件也装得下吗？</h3>
             <p
-              data-en="A beautiful shell can still block a connector. We want an agent to design the enclosure, board and cable routes together, leaving room to assemble and repair the device."
+              data-en="Compare the finished assembly with the specified outline and control positions. Check for clashes, cable clearance and room to assemble the product with real tools."
             >
-              外壳再好看，如果插头接不上，设计就得改。我们希望 AI
-              同时考虑外壳、主板和线束，给插拔、装配与维修留出空间。
+              核对整机轮廓、尺寸和按键位置。把主板、电池、排线装进同一个外壳，检查是否干涉、接头能否插拔、工具能否伸进去。
             </p>
           </article>
           <article>
@@ -199,11 +199,11 @@
               <ellipse cx="46" cy="28" rx="28" ry="14" />
               <path class="accent" d="M46 28l17-11M69 13l8-5M46 6V0M18 12l-8-5M81 26l11-1M1 26l10 1" />
             </svg>
-            <h3 data-en="Can someone use it?">用户能否用它完成一件事？</h3>
+            <h3 data-en="Do the controls work end to end?">操作结果与提示一致吗？</h3>
             <p
-              data-en="A hiker turns a dial with gloves on. Can they tell if the waypoint was saved? What happens after the signal drops? The interface, firmware and electronics must agree."
+              data-en="Follow a user action from physical input through the circuit and firmware to a visible result. A save confirmation only counts if the waypoint can actually be retrieved."
             >
-              戴着手套转动导航器的旋钮，用户怎样知道路标存好了？信号丢失后又该怎么做？每一步都需要界面、固件和电路共同响应。
+              按说明书实际操作。从按键动作、电信号、固件处理一路看到屏幕反馈。设备提示“已保存”之后，还要能查到正确的路标。
             </p>
           </article>
           <article>
@@ -213,12 +213,11 @@
               <path class="accent" d="M5 61Q17 57 28 51T51 30T73 25T91 9" />
               <circle class="accent" cx="51" cy="30" r="4" />
             </svg>
-            <h3 data-en="Does the evidence hold up?">换一批样品，结论还成立吗？</h3>
+            <h3 data-en="What happens when something fails?">异常之后，产品还能正常使用吗？</h3>
             <p
-              data-en="A single sharp image proves little. The agent should keep its measurements, test unseen samples and revisit the setup if the conclusion changes."
+              data-en="Interrupt power or remove the positioning signal. Check warnings and recovery against the specification. If a step fails, revise the design and repeat the same check."
             >
-              拍到一张清楚的照片还不够。AI
-              需要保留原始记录，用新样品重复实验；如果结论改变，还要回头检查实验条件和设计假设。
+              模拟定位丢失、写入中断或突然断电。对照说明书检查错误提示和恢复行为。哪一步不符合要求，就修改设计，再用同一条件复测。
             </p>
           </article>
         </div>
@@ -248,24 +247,26 @@
         <div class="info">
           <p class="eyebrow" id="dCategory"></p>
           <h2 id="dName"></h2>
+          <div id="related" role="group" data-label="同类产品|Other designs in this sector"></div>
+          <h3 data-en="Product specification">说明书要求</h3>
           <p id="dBrief"></p>
-          <h3 data-en="Design approach">设计构想</h3>
+          <h3 data-en="Integrated design">整机设计</h3>
           <p id="dDesign"></p>
-          <h3 data-en="How we would test it">怎样验证</h3>
+          <h3 data-en="Proposed checks">计划如何验收</h3>
           <p id="dCheck"></p>
           <div class="dFoot">
-            <span data-en="Concept render · Not a prototype">概念渲染 · 非实物</span
-            ><a href="#lab" id="toLab"
-              ><span data-en="Explore the lab">查看实验场景</span> <svg><use href="#arrow" /></svg
+            <span id="dMore"></span
+            ><a href="#process" id="toProcess"
+              ><span data-en="Exploded view">查看分解图</span><svg><use href="#arrow" /></svg
             ></a>
           </div>
         </div>
       </div>
     </dialog>
     <noscript
-      >请开启 JavaScript 查看完整概念展廊。 Please enable JavaScript for the concept gallery.</noscript
+      >请开启 JavaScript 浏览应用场景。 Please enable JavaScript to explore the applications.</noscript
     >
-    <script src="app.js?v=concept1"></script>
-    <script src="field.js?v=concept1"></script>
+    <script src="app.js?v=spec2"></script>
+    <script src="field.js?v=spec2"></script>
   </body>
 </html>
